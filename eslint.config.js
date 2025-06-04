@@ -16,6 +16,15 @@ export default [
           jsx: true,
         },
       },
+      globals: {
+        window: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        document: 'readonly',
+        KeyboardEvent: 'readonly',
+        Event: 'readonly',
+        HTMLElement: 'readonly',
+      },
     },
     plugins: {
       '@typescript-eslint': typescript,

@@ -14,16 +14,33 @@ Building a TypeScript/React asset viewer that generates data structures from Ken
 
 ## System Architecture
 
+### Critical Separation Rule ⚠️
+
+**NEVER mix client scripts and web source files**
+- **Client Scripts**: Node.js scripts in `scripts/` directory (file system access, data generation)
+- **Web Source Files**: Browser code in `src/` directory (React components, web APIs)
+- These must remain completely separate - no shared utilities between them
+- Use different file structures and avoid cross-contamination
+
+### Critical Fix Applied ✅
+
+**Issue Discovered**: `src/library/file-crawler.ts` was incorrectly using Node.js `fs` APIs in browser-intended code
+**Resolution**: 
+- Moved filesystem crawler to `scripts/file-crawler.ts` where it belongs
+- Cleaned up `src/library/types.ts` to only contain web-compatible interfaces
+- Removed Node.js specific interfaces from browser code
+- Ensured complete separation between server-side and client-side functionality
+
 ### Phase 1: Data Structure Generation
 
-- File crawler to traverse Kenney asset directories
+- File crawler to traverse Kenney asset directories (scripts/ directory only)
 - Generate data structures representing the folder/file tree
 - Use `./Kenney Game Assets All-in-1 3.0.0/` as test folder (read-only)
 - Create npm run commands for client-side execution
 
 ### Phase 2: Browsing Experience
 
-- React/TypeScript application using antd components
+- React/TypeScript application using antd components (src/ directory only)
 - Searchable and indexable data structure
 - Features:
   - Asset Search with filters

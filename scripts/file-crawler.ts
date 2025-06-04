@@ -1,13 +1,46 @@
-// File system crawler for Kenney assets
+// File system crawler for Kenney assets (Node.js only)
 import { promises as fs } from 'fs'
 import { join, extname, basename, relative } from 'path'
-import {
-  AssetFile,
-  AssetFolder,
-  AssetCollection,
-  getAssetType,
-  type AssetType,
-} from './types'
+
+export const ASSET_TYPES = {
+  IMAGE: 'image',
+  AUDIO: 'audio',
+  DOCUMENT: 'document',
+  ARCHIVE: 'archive',
+  VECTOR: 'vector',
+  SPRITESHEET: 'spritesheet',
+  OTHER: 'other',
+} as const
+
+export type AssetType = (typeof ASSET_TYPES)[keyof typeof ASSET_TYPES]
+
+export interface AssetFile {
+  name: string
+  path: string
+  size: number
+  extension: string
+  type: AssetType
+  lastModified: Date
+}
+
+export interface AssetFolder {
+  name: string
+  path: string
+  children: (AssetFile | AssetFolder)[]
+  type: 'folder'
+  fileCount: number
+  totalSize: number
+}
+
+export interface AssetCollection {
+  name: string
+  description?: string
+  rootPath: string
+  categories: AssetFolder[]
+  totalFiles: number
+  totalSize: number
+  lastScanned: Date
+}
 
 export interface CrawlerOptions {
   rootPath: string
@@ -24,18 +57,39 @@ export interface CrawlerStats {
   typeDistribution: Record<AssetType, number>
 }
 
+const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.svg']
+const AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac']
+const DOCUMENT_EXTENSIONS = ['.txt', '.md', '.html', '.pdf', '.doc', '.docx']
+const ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz']
+const VECTOR_EXTENSIONS = ['.svg', '.ai', '.eps', '.pdf']
+
+export function getAssetType(extension: string): AssetType {
+  const ext = extension.toLowerCase()
+
+  if (IMAGE_EXTENSIONS.includes(ext)) {
+    return ASSET_TYPES.IMAGE
+  }
+  if (AUDIO_EXTENSIONS.includes(ext)) {
+    return ASSET_TYPES.AUDIO
+  }
+  if (DOCUMENT_EXTENSIONS.includes(ext)) {
+    return ASSET_TYPES.DOCUMENT
+  }
+  if (ARCHIVE_EXTENSIONS.includes(ext)) {
+    return ASSET_TYPES.ARCHIVE
+  }
+  if (VECTOR_EXTENSIONS.includes(ext)) {
+    return ASSET_TYPES.VECTOR
+  }
+
+  return ASSET_TYPES.OTHER
+}
+
 /**
  * Crawls a directory structure and builds an asset collection
  */
-export async function crawlAssets(
-  options: CrawlerOptions
-): Promise<AssetCollection> {
-  const {
-    rootPath,
-    maxDepth = 10,
-    excludePatterns = [],
-    includeHidden = false,
-  } = options
+export async function crawlAssets(options: CrawlerOptions): Promise<AssetCollection> {
+  const { rootPath, maxDepth = 10, excludePatterns = [], includeHidden = false } = options
 
   try {
     // Verify root path exists
@@ -197,18 +251,20 @@ async function getFilesInDirectory(
 
         const extension = extname(item)
         const assetType = getAssetType(extension)
-
         stats.typeDistribution[assetType]++
-        stats.totalSize += itemStats.size
 
-        if (!stats.largestFile || itemStats.size > stats.largestFile.size) {
-          stats.largestFile = { name: item, size: itemStats.size }
+        const fileSize = itemStats.size
+        stats.totalSize += fileSize
+
+        // Track largest file
+        if (!stats.largestFile || fileSize > stats.largestFile.size) {
+          stats.largestFile = { name: item, size: fileSize }
         }
 
         const file: AssetFile = {
           name: item,
           path: relative(rootPath, itemPath),
-          size: itemStats.size,
+          size: fileSize,
           extension,
           type: assetType,
           lastModified: itemStats.mtime,
@@ -225,25 +281,14 @@ async function getFilesInDirectory(
   }
 }
 
-/**
- * Utility function to format file sizes
- */
 export function formatFileSize(bytes: number): string {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  let size = bytes
-  let unitIndex = 0
-
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024
-    unitIndex++
-  }
-
-  return `${size.toFixed(1)} ${units[unitIndex]}`
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`
 }
 
-/**
- * Utility function to get file extension without dot
- */
 export function getFileExtension(filename: string): string {
-  return extname(filename).toLowerCase().slice(1)
-}
+  return extname(filename).toLowerCase()
+} 

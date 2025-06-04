@@ -1,45 +1,30 @@
-// Asset type definitions for the Kenney Asset Viewer
+// Web-compatible type definitions for the Kenney Asset Viewer
 
+// Simple interfaces for web components (loaded from JSON)
 export interface AssetFile {
   name: string
   path: string
-  size: number
-  extension: string
-  type: AssetType
-  lastModified: Date
-}
-
-export interface AssetFolder {
-  name: string
-  path: string
-  children: (AssetFile | AssetFolder)[]
-  type: 'folder'
-  fileCount: number
-  totalSize: number
 }
 
 export interface AssetCollection {
   name: string
-  description?: string
-  rootPath: string
-  categories: AssetFolder[]
-  totalFiles: number
-  totalSize: number
-  lastScanned: Date
+  category: string
+  files: AssetFile[]
 }
 
-export const ASSET_TYPES = {
-  IMAGE: 'image',
-  AUDIO: 'audio',
-  DOCUMENT: 'document',
-  ARCHIVE: 'archive',
-  VECTOR: 'vector',
-  SPRITESHEET: 'spritesheet',
-  OTHER: 'other',
-} as const
+export interface AssetIndex {
+  totalFolders: number
+  totalFiles: number
+  lastGenerated: string
+  folders: Array<{
+    name: string
+    category: string
+    fileCount: number
+    jsonFile: string
+  }>
+}
 
-export type AssetType = (typeof ASSET_TYPES)[keyof typeof ASSET_TYPES]
-
+// Constants for file type detection (web-compatible)
 export const IMAGE_EXTENSIONS = [
   '.png',
   '.jpg',
@@ -49,6 +34,7 @@ export const IMAGE_EXTENSIONS = [
   '.webp',
   '.svg',
 ]
+
 export const AUDIO_EXTENSIONS = [
   '.mp3',
   '.wav',
@@ -57,35 +43,13 @@ export const AUDIO_EXTENSIONS = [
   '.aac',
   '.flac',
 ]
-export const DOCUMENT_EXTENSIONS = [
-  '.txt',
-  '.md',
-  '.html',
-  '.pdf',
-  '.doc',
-  '.docx',
-]
-export const ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz']
-export const VECTOR_EXTENSIONS = ['.svg', '.ai', '.eps', '.pdf']
 
-export function getAssetType(extension: string): AssetType {
-  const ext = extension.toLowerCase()
+export function isImageFile(filename: string): boolean {
+  const ext = filename.split('.').pop()?.toLowerCase()
+  return IMAGE_EXTENSIONS.includes(`.${ext}`)
+}
 
-  if (IMAGE_EXTENSIONS.includes(ext)) {
-    return ASSET_TYPES.IMAGE
-  }
-  if (AUDIO_EXTENSIONS.includes(ext)) {
-    return ASSET_TYPES.AUDIO
-  }
-  if (DOCUMENT_EXTENSIONS.includes(ext)) {
-    return ASSET_TYPES.DOCUMENT
-  }
-  if (ARCHIVE_EXTENSIONS.includes(ext)) {
-    return ASSET_TYPES.ARCHIVE
-  }
-  if (VECTOR_EXTENSIONS.includes(ext)) {
-    return ASSET_TYPES.VECTOR
-  }
-
-  return ASSET_TYPES.OTHER
+export function isAudioFile(filename: string): boolean {
+  const ext = filename.split('.').pop()?.toLowerCase()
+  return AUDIO_EXTENSIONS.includes(`.${ext}`)
 }
