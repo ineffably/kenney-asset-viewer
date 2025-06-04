@@ -5,6 +5,9 @@ alwaysApply: true
 ---
 # Kenney Asset Viewer
 
+# CORE RULES
+- Never commit without the commander asking you to
+
 ## Goal
 
 Create an asset viewer that will generate a data structure based on the kenney asset directroies
