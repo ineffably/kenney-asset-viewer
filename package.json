@@ -24,9 +24,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@google/model-viewer": "^4.1.0",
     "antd": "^5.25.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "three": "^0.172.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",

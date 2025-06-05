@@ -12,9 +12,9 @@ import {
   Spin,
   Alert,
   Breadcrumb,
-  Image,
   Empty,
   Pagination,
+  Select,
 } from 'antd'
 import {
   ArrowLeftOutlined,
@@ -24,7 +24,12 @@ import {
   FileOutlined,
 } from '@ant-design/icons'
 import { AssetLoader, AssetCollection, AssetFile } from './asset-loader'
-import { AssetImageModal } from './asset-image-modal'
+import { UniversalMediaModal } from './universal-media-modal'
+import {
+  canPreviewInModal,
+  getMediaInfo,
+  getPreviewIcon,
+} from './media-detector'
 import { usePaginatedSearch } from './virtual-list-hook'
 
 const { Title, Text } = Typography
@@ -44,7 +49,9 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedImage, setSelectedImage] = useState<AssetFile | null>(null)
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [isModalVisible, setIsModalVisible] = useState(false)
+  const [pageSize, setPageSize] = useState(48) // Default to 48 items per page
 
   const assetLoader = AssetLoader.getInstance()
 
@@ -54,16 +61,12 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
     currentPage,
     totalPages,
     totalItems,
-    hasNext,
-    hasPrev,
     goToPage,
-    nextPage,
-    prevPage,
   } = usePaginatedSearch(
     collection?.files || [],
     searchQuery,
     ['name', 'path'],
-    24 // Show 24 items per page (4 rows of 6 items)
+    pageSize
   )
 
   useEffect(() => {
@@ -78,13 +81,18 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
       setLoading(true)
       const data = await assetLoader.loadAssetCollection(jsonFile)
       const loadTime = Date.now() - startTime
-      console.log(`[VIEWER] ✅ Collection loaded in ${loadTime}ms: ${data.name} (${data.files.length} files)`)
-      
+      console.log(
+        `[VIEWER] ✅ Collection loaded in ${loadTime}ms: ${data.name} (${data.files.length} files)`
+      )
+
       setCollection(data)
       setError(null)
     } catch (err) {
       const loadTime = Date.now() - startTime
-      console.error(`[VIEWER] ❌ Failed to load collection after ${loadTime}ms:`, err)
+      console.error(
+        `[VIEWER] ❌ Failed to load collection after ${loadTime}ms:`,
+        err
+      )
       setError(err instanceof Error ? err.message : 'Failed to load collection')
     } finally {
       setLoading(false)
@@ -95,59 +103,48 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
     setSearchQuery(value)
   }
 
-  const getFileIcon = (fileName: string) => {
-    const ext = fileName.split('.').pop()?.toLowerCase()
-    if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(ext || '')) {
-      return <FileImageOutlined />
-    }
-    if (['mp3', 'wav', 'ogg', 'flac'].includes(ext || '')) {
-      return <SoundOutlined />
-    }
-    return <FileOutlined />
-  }
-
   const getFilePreview = (file: AssetFile) => {
-    const ext = file.name.split('.').pop()?.toLowerCase()
-    const isImage = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(
-      ext || ''
-    )
+    const mediaInfo = getMediaInfo(file.name)
+    const canPreview = canPreviewInModal(file.name)
+    const mediaUrl = `/assets/${file.path}`
 
-    if (isImage) {
-      // Convert file path to URL path for serving
-      const imageUrl = `/assets/${file.path}`
-      
+    if (mediaInfo.type === 'image') {
       return (
         <div
-          style={{ cursor: 'pointer', position: 'relative' }}
+          style={{
+            width: 180,
+            height: 140,
+            backgroundColor: '#8c8c8c',
+            border: '1px solid #d9d9d9',
+            borderRadius: '4px',
+            overflow: 'hidden',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
           onClick={(e) => {
             e.stopPropagation()
+            const allPreviewableFiles = getAllPreviewableFiles()
+            const fileIndex = allPreviewableFiles.findIndex(
+              (f) => f.name === file.name
+            )
             setSelectedImage(file)
+            setSelectedImageIndex(fileIndex)
             setIsModalVisible(true)
           }}
         >
-          <Image
-            src={imageUrl}
+          <img
+            src={mediaUrl}
             alt={file.name}
-            width={120}
-            height={80}
-            style={{ objectFit: 'cover' }}
-            preview={false}
-            fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxYQFgxhYJJAwZLT8AgkOA8eABagANPAAKBgwcAQeDAEAgEDhwBBIEDRyAQ+LEASUhOgSPHBiQZhBLX5P2ey5r3P/5EeQyBzKxOvvNtt7Z6vbbOzMwBkEAhZiB9tYDAfPNGN8AV4BfAH4EXwa+A04F9FfC7eQdBHwdwFXgJ+BXwF2AXOBU4zDgU/AVQfgH8HfgGOAV8CugJwPAJ4ATwBeA3wElAC94YpwgfdNOhBZ8FXgBeAHbBVYBvfT8AngY+B/wc+CdwBnjJfV+lPjWGY8B3gF8B/wA+B7zBGJ4GfgI8BVwBPgBeC1wPVAL9I+BgwO+A9wKHCu8+S8BLwA+B54CXGsPTwE+Be4CzwH8DlwElUEf/BjgSeOZg3BVdkQH4APBn4AtAA6NUgO8D3wW+AbwT2FdHHgRuAR4AnAu8FrwW6DPfAT4C3Am8AHgj0Ge+GNgRJ4EPAh8E7gN8CjwIeC0l0DswQQmaNF0HdKUQqIDPA68Hz7yt6q2An7ovAy7I3AxY5aeAD48D7wZeBXws/CmwKxjAteBvwGeBY8FdTg//BtwFPAG8FHgQLLr6Y2CrOgt8A3gLcClwl/t7gBfcOwDXAqeCLhSc/TnwceB24AzwJ+A8cClwkFEOIbdRCNol3wP8CjgP3AmcDhxmHEMdRRoI3gj0oPIisKIrJ4GPA78F/gtY5VeCsQ4gtdHx"
-          />
-          <div
+            width={180}
+            height={140}
             style={{
-              position: 'absolute',
-              top: '4px',
-              right: '4px',
-              background: 'rgba(0, 0, 0, 0.6)',
-              color: 'white',
-              padding: '2px 4px',
-              borderRadius: '2px',
-              fontSize: '10px',
+              objectFit: 'contain',
+              backgroundColor: '#8c8c8c',
+              borderRadius: '4px',
             }}
-          >
-            🔍
-          </div>
+          />
         </div>
       )
     }
@@ -155,16 +152,51 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
     return (
       <div
         style={{
-          width: 120,
-          height: 80,
+          width: 180,
+          height: 140,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#f5f5f5',
+          backgroundColor: '#8c8c8c',
           border: '1px solid #d9d9d9',
+          borderRadius: '4px',
+          cursor: canPreview ? 'pointer' : 'default',
+          position: 'relative',
         }}
+        onClick={
+          canPreview
+            ? (e) => {
+                e.stopPropagation()
+                const allPreviewableFiles = getAllPreviewableFiles()
+                const fileIndex = allPreviewableFiles.findIndex(
+                  (f) => f.name === file.name
+                )
+                setSelectedImage(file)
+                setSelectedImageIndex(fileIndex)
+                setIsModalVisible(true)
+              }
+            : undefined
+        }
       >
-        {getFileIcon(file.name)}
+        <div style={{ fontSize: '48px', opacity: 0.7 }}>
+          {getPreviewIcon(mediaInfo)}
+        </div>
+        {canPreview && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '4px',
+              right: '4px',
+              backgroundColor: 'rgba(0,0,0,0.6)',
+              color: 'white',
+              fontSize: '10px',
+              padding: '2px 4px',
+              borderRadius: '2px',
+            }}
+          >
+            Preview
+          </div>
+        )}
       </div>
     )
   }
@@ -177,6 +209,32 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
   const handleCloseModal = () => {
     setIsModalVisible(false)
     setSelectedImage(null)
+    setSelectedImageIndex(0)
+  }
+
+  // Get ALL previewable files from the entire collection (not just current page)
+  const getAllPreviewableFiles = () => {
+    if (!collection) return []
+    return collection.files.filter((f: AssetFile) => canPreviewInModal(f.name))
+  }
+
+  const handleNavigateMedia = (direction: 'prev' | 'next') => {
+    const allPreviewableFiles = getAllPreviewableFiles()
+
+    let newIndex = selectedImageIndex
+    if (direction === 'prev' && selectedImageIndex > 0) {
+      newIndex = selectedImageIndex - 1
+    } else if (
+      direction === 'next' &&
+      selectedImageIndex < allPreviewableFiles.length - 1
+    ) {
+      newIndex = selectedImageIndex + 1
+    }
+
+    if (newIndex !== selectedImageIndex) {
+      setSelectedImageIndex(newIndex)
+      setSelectedImage(allPreviewableFiles[newIndex])
+    }
   }
 
   if (loading) {
@@ -256,10 +314,30 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
           />
         </Col>
         <Col xs={24} sm={6}>
-          <div style={{ textAlign: 'right' }}>
+          <div
+            style={{
+              textAlign: 'right',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '8px',
+            }}
+          >
             <Text type="secondary">
               {totalItems} of {collection.files.length} files
             </Text>
+            <Select
+              value={pageSize}
+              onChange={setPageSize}
+              size="small"
+              options={[
+                { label: '24 per page', value: 24 },
+                { label: '48 per page', value: 48 },
+                { label: '72 per page', value: 72 },
+                { label: '96 per page', value: 96 },
+              ]}
+              style={{ width: 120 }}
+            />
           </div>
         </Col>
       </Row>
@@ -269,10 +347,10 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
           gutter: 16,
           xs: 1,
           sm: 2,
-          md: 3,
-          lg: 4,
-          xl: 6,
-          xxl: 6,
+          md: 4,
+          lg: 6,
+          xl: 8,
+          xxl: 10,
         }}
         dataSource={filteredAssets}
         renderItem={(file) => (
@@ -280,19 +358,24 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
             <Card
               hoverable
               size="small"
-              style={{ height: '180px' }}
               onClick={() => openInExplorer(file.path)}
             >
               <div
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  height: '100%',
+                  alignItems: 'center',
                   gap: '8px',
                 }}
               >
                 {getFilePreview(file)}
-                <div style={{ flex: 1, minHeight: 0 }}>
+                <div
+                  style={{
+                    textAlign: 'center',
+                    paddingTop: '4px',
+                    paddingBottom: '4px',
+                  }}
+                >
                   <Text
                     style={{
                       fontSize: '12px',
@@ -301,6 +384,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden',
+                      lineHeight: '1.2',
                     }}
                     title={file.name}
                   >
@@ -319,7 +403,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
             <Pagination
               current={currentPage}
               total={totalItems}
-              pageSize={24}
+              pageSize={pageSize}
               showSizeChanger={false}
               showQuickJumper
               showTotal={(total, range) =>
@@ -332,13 +416,16 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
       )}
 
       {selectedImage && (
-        <AssetImageModal
-          visible={isModalVisible}
+        <UniversalMediaModal
+          open={isModalVisible}
           onClose={handleCloseModal}
-          imageSrc={`/assets/${selectedImage.path}`}
-          imageAlt={selectedImage.name}
-          fileName={selectedImage.name}
-          filePath={selectedImage.path}
+          mediaUrl={`/assets/${selectedImage.path}`}
+          mediaName={selectedImage.name}
+          mediaPath={selectedImage.path}
+          currentIndex={selectedImageIndex}
+          totalCount={getAllPreviewableFiles().length}
+          onPrevious={() => handleNavigateMedia('prev')}
+          onNext={() => handleNavigateMedia('next')}
         />
       )}
     </div>

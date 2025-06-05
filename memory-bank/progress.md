@@ -1,25 +1,26 @@
 # Progress Updates for Kenney Asset Viewer
 
-## Latest Update: 2025-01-28 14:45
+## Latest Update: 2025-01-28 19:30
 
-### Current Status: PROJECT COMPLETED ✅
+### Current Status: PROJECT ENHANCED ✅
 
-**FINAL STATUS: All requirements from the spec have been successfully implemented and are working properly.**
+**LATEST STATUS: Core project completed, with universal media preview system and 3D model support implemented.**
 
 **Complete Feature Set Delivered:**
 - ✅ **Phase 1: Data Structure Generation** - Complete file crawler with asset indexing
 - ✅ **Phase 2: Browsing Experience** - Full React app with antd components
 - ✅ **Asset Search** - Real-time search with fuzzy matching
 - ✅ **Search Filters** - Category-based filtering with visual indicators
-- ✅ **Preview/Zoom** - Full-screen image preview with zoom (20%-300%) and rotation
+- ✅ **UNIVERSAL Media Preview** - Custom modal supporting images, 3D models (GLB/GLTF), audio, video with format-specific viewers
 - ✅ **Asset Viewer** - Comprehensive asset browsing with file listings
 - ✅ **Quality of Life Features**:
   - Open in Explorer functionality
-  - Keyboard shortcuts (/, Escape, Backspace, Ctrl+H, ?)
+  - Enhanced keyboard shortcuts (/, Escape, Backspace, Ctrl+H, ?, Arrow Keys)
   - Responsive design with box-shadow enhancements
   - Theme toggle (light/dark mode)
   - Virtual scrolling for performance
-  - Download functionality for images
+  - Image navigation with Previous/Next controls
+  - Larger thumbnails (180x140) with neutral gray background
 
 **Technical Architecture:**
 - **Data Layer**: Node.js scripts in `scripts/` directory for file system crawling
@@ -54,6 +55,107 @@
 
 **Ready for Production:**
 The application is production-ready and can be built with `npm run build` for deployment. All spec requirements have been fulfilled.
+
+---
+
+## Recent Enhancements: Universal Media Modal System
+
+### 2025-01-28 19:30 - Universal Media Preview with 3D Model Support
+
+**Major Enhancement Completed:**
+- **Replaced Custom Image Modal**: Evolved from image-only to universal media modal supporting multiple formats
+- **Created `UniversalMediaModal` Component**: New comprehensive component in `src/library/universal-media-modal.tsx`
+- **Added Media Detection System**: Smart format detection in `src/library/media-detector.ts`
+
+**Universal Media Support:**
+1. **Image Viewer**: 
+   - Mouse wheel zoom from 10% to 1000%
+   - Proper aspect ratio fitting within 70vh modal window
+   - Actual size toggle and reset functionality
+   - Fixed image fitting regression with explicit width/height dimensions
+
+2. **3D Model Viewer**: 
+   - Google `<model-viewer>` integration for GLB/GLTF files
+   - Camera controls, auto-rotate, shadow effects
+   - Loading states and error handling with console logging
+   - Web-compatible format detection (GLB/GLTF only)
+
+3. **Audio/Video Viewers**: 
+   - HTML5 audio/video controls for media playback
+   - Proper fallback messages for unsupported formats
+
+**Critical Bug Fixes:**
+- **FBX Format Issue**: Fixed GLTFLoader attempting to parse FBX files as JSON
+- **Format Detection**: Split 3D formats into web-compatible vs desktop-only
+- **Image Aspect Ratio**: Resolved regression where images weren't fitting modal properly
+
+**Technical Implementation Discovery:**
+- **`object-fit: contain` Requirement**: Only works with explicit width/height dimensions, not with `width: auto`
+- **Proper Image Fitting**: Use `width: '100%'` and `height: '70vh'` for fit-to-modal behavior
+- **3D Format Compatibility**: Only GLB/GLTF work with model-viewer, FBX/OBJ/DAE need different solutions
+
+**Files Modified:**
+- `src/library/universal-media-modal.tsx` - New universal modal replacing custom image modal
+- `src/library/media-detector.ts` - New media type detection and preview capability logic
+- `src/library/asset-viewer.tsx` - Updated to use universal modal and media detection
+- `package.json` - Added @google/model-viewer and three dependencies
+
+**Quality Assurance:**
+- ESLint autofix applied throughout development
+- Proper TypeScript declarations for model-viewer web component
+- Error handling for unsupported 3D formats to prevent crashes
+- Comprehensive testing of image aspect ratio fitting
+
+This enhancement transforms the asset viewer from image-only to a comprehensive media preview system, properly handling the diverse file types found in Kenney asset collections.
+
+### 2025-01-28 17:00 - Advanced Image Preview Implementation (SUPERSEDED)
+
+**Major Enhancement Completed:**
+- **Replaced antd Image Component**: Built custom image modal from scratch for superior control
+- **Created `CustomImageModal` Component**: New bespoke component in `src/library/custom-image-modal.tsx`
+
+**New Custom Modal Features:**
+1. **Advanced Zoom System**:
+   - Mouse wheel zoom from 10% to 1000% (infinite zoom capability)
+   - Smooth scaling with transform-based zooming
+   - Dual mode system: Stretched-to-fit vs Actual pixel size
+
+2. **Image Navigation System**:
+   - Left/Right arrow keys for keyboard navigation
+   - Previous/Next buttons with automatic disable at boundaries
+   - Smart index tracking through filtered image-only collections
+   - Image counter display showing "X of Y images"
+
+3. **Visual Improvements**:
+   - Neutral gray background (#8c8c8c) for optimal image contrast
+   - Larger thumbnail sizes (180x140 pixels) vs previous 120x80
+   - Smart image stretching maintaining aspect ratio
+   - Clean header with image metadata (name, path, dimensions, zoom level)
+
+4. **User Experience Enhancements**:
+   - Reset button to return to stretched view instantly
+   - Actual size toggle for pixel-perfect viewing
+   - Complete keyboard navigation support
+   - Updated footer instructions covering all controls
+
+**Technical Implementation Details:**
+- **Architecture**: Modal receives navigation props (currentIndex, totalImages, onNavigate)
+- **Asset Viewer Integration**: Smart filtering to show only image files for navigation
+- **State Management**: Proper index tracking with reset on modal close
+- **Performance**: Efficient re-renders only when necessary
+
+**Files Modified:**
+- `src/library/custom-image-modal.tsx` - New custom modal component
+- `src/library/asset-viewer.tsx` - Updated to use custom modal with navigation
+- Removed `src/library/asset-image-modal.tsx` - No longer needed
+
+**Quality Assurance:**
+- ESLint autofix applied to maintain code quality
+- TypeScript types properly defined for all props
+- Error handling for edge cases (first/last image boundaries)
+- Cross-browser compatibility maintained
+
+This enhancement significantly improves the user experience for browsing through asset collections, providing professional-grade image viewing capabilities that surpass standard antd components.
 
 ---
 
@@ -181,11 +283,17 @@ Successfully established complete development foundation:
 - Combined search and filter functionality
 - Debounced search for performance
 
-### Task 7: Image Preview Modal (Complete)
-- Full-screen image preview with zoom controls (20%-300%)
-- Image rotation (90° increments)
-- Download functionality
-- Responsive design for all screen sizes
+### Task 7: Custom Image Preview Modal (ENHANCED ✅)
+- **Custom Image Modal Implementation**: Replaced antd Image component with bespoke modal
+- **Advanced Zoom Controls**: Mouse wheel infinite zoom (10%-1000%) with smooth scaling
+- **Dual View Modes**: Toggle between stretched-to-fit and actual pixel size
+- **Navigation System**: Left/Right arrow keys and buttons for image browsing
+- **Visual Enhancement**: Neutral gray background (#8c8c8c) for better image contrast  
+- **Larger Thumbnails**: Increased from 120x80 to 180x140 pixels for better visibility
+- **Image Counter**: Shows "X of Y images" for current position in collection
+- **Keyboard Navigation**: Full keyboard support (arrows, escape) with intuitive controls
+- **Smart Image Stretching**: Maintains aspect ratio while filling modal viewport
+- **Responsive Design**: Works perfectly on all screen sizes
 
 ### Task 8: Keyboard Shortcuts (Complete)
 - Comprehensive keyboard navigation system

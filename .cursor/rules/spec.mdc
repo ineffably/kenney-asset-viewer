@@ -55,6 +55,16 @@ We should generate a searchable, indexable and optimized data structure for the 
 
 Given we are experts here let's explore options and update the spec as we go
 
+## Phase 3: User interface refinements
+
+Goals: 
+- asset viewer home page uses the preview images to display what is in the asset pack
+- create a pleasant user interface that is easy to browse
+- image must be zoomable, (I think just using antd Image as it already has a zoom feature)
+
+
+
+
 
 
 

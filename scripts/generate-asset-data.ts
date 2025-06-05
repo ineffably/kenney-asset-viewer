@@ -157,7 +157,7 @@ async function collectFilesRecursive(
 async function main() {
   try {
     const rootDir = process.cwd()
-    const assetsPath = join(rootDir, 'Kenney Game Assets All-in-1 3.0.0')
+    const assetsPath = join(rootDir, 'kenney-game-assets-all-in-1-3.0.0')
     const outputDir = join(rootDir, 'generated')
 
     console.log('🚀 Starting Kenney Asset Data Generation')
@@ -169,7 +169,7 @@ async function main() {
     } catch {
       console.error(`❌ Assets directory not found: ${assetsPath}`)
       console.error(
-        '💡 Make sure you have the "Kenney Game Assets All-in-1 3.0.0" directory in the project root'
+        '💡 Make sure you have the "kenney-game-assets-all-in-1-3.0.0" directory in the project root'
       )
       process.exit(1)
     }

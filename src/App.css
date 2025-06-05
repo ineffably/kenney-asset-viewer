@@ -54,13 +54,12 @@
 }
 
 .app-content {
-  padding: 24px;
+  padding: 24px 0;
   background: var(--bg-primary);
 }
 
 .content-container {
-  max-width: 1200px;
-  margin: 0 auto;
+  margin: 0 20px;
   background: var(--bg-secondary);
   padding: 32px;
   border-radius: 8px;

@@ -25,14 +25,18 @@ export default defineConfig({
           if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
             const content = fs.readFileSync(filePath)
             const duration = Date.now() - startTime
-            console.log(`[GENERATED] ✅ Served ${fileName} (${content.length} bytes) in ${duration}ms`)
-            
+            console.log(
+              `[GENERATED] ✅ Served ${fileName} (${content.length} bytes) in ${duration}ms`
+            )
+
             res.setHeader('Content-Type', 'application/json')
             res.setHeader('Cache-Control', 'no-cache')
             res.end(content)
           } else {
             const duration = Date.now() - startTime
-            console.log(`[GENERATED] ❌ File not found: ${fileName} (${duration}ms)`)
+            console.log(
+              `[GENERATED] ❌ File not found: ${fileName} (${duration}ms)`
+            )
             res.statusCode = 404
             res.end('File not found')
           }
@@ -47,7 +51,7 @@ export default defineConfig({
           )
           const fullPath = path.join(
             __dirname,
-            'Kenney Game Assets All-in-1 3.0.0',
+            'kenney-game-assets-all-in-1-3.0.0',
             assetPath
           )
 
@@ -71,14 +75,18 @@ export default defineConfig({
             const content = fs.readFileSync(fullPath)
             const duration = Date.now() - startTime
 
-            console.log(`[ASSETS] ✅ Served ${assetPath} (${content.length} bytes, ${contentType}) in ${duration}ms`)
+            console.log(
+              `[ASSETS] ✅ Served ${assetPath} (${content.length} bytes, ${contentType}) in ${duration}ms`
+            )
 
             res.setHeader('Content-Type', contentType)
             res.setHeader('Cache-Control', 'public, max-age=3600')
             res.end(content)
           } else {
             const duration = Date.now() - startTime
-            console.log(`[ASSETS] ❌ Asset not found: ${assetPath} (${duration}ms)`)
+            console.log(
+              `[ASSETS] ❌ Asset not found: ${assetPath} (${duration}ms)`
+            )
             res.statusCode = 404
             res.end('Asset not found')
           }
