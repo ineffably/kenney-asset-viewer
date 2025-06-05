@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Layout, Typography, Space } from 'antd'
 import { AssetCollectionList } from './library/asset-collection-list'
 import { AssetViewer } from './library/asset-viewer'
+import { ThemeToggle } from './library/theme-toggle'
 import './App.css'
 
 const { Header, Content, Footer } = Layout
@@ -29,11 +30,14 @@ function App() {
   return (
     <Layout className="app-layout">
       <Header className="app-header">
-        <Space align="center" size="large">
-          <Title level={2} className="app-title">
-            Kenney Asset Viewer
-          </Title>
-        </Space>
+        <div className="app-header-content">
+          <Space align="center" size="large">
+            <Title level={2} className="app-title">
+              Kenney Asset Viewer
+            </Title>
+          </Space>
+          <ThemeToggle />
+        </div>
       </Header>
 
       <Content className="app-content">
@@ -48,7 +52,9 @@ function App() {
                   individual assets.
                 </Text>
               </div>
-              <AssetCollectionList onCollectionSelect={handleCollectionSelect} />
+              <AssetCollectionList
+                onCollectionSelect={handleCollectionSelect}
+              />
             </Space>
           ) : (
             selectedCollection && (
@@ -64,11 +70,7 @@ function App() {
       <Footer className="app-footer">
         <Text type="secondary">
           Kenney Asset Viewer © 2025 • Assets by{' '}
-          <a
-            href="https://kenney.nl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="https://kenney.nl" target="_blank" rel="noopener noreferrer">
             Kenney
           </a>
         </Text>

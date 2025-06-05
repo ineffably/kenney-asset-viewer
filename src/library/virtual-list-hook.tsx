@@ -56,7 +56,7 @@ export function useVirtualList<T>(
   const scrollToIndex = (index: number) => {
     const targetScrollTop = index * itemHeight
     setScrollTop(targetScrollTop)
-    
+
     // Scroll the actual container if available
     const container = document.querySelector('[data-virtual-list-container]')
     if (container) {
@@ -140,4 +140,4 @@ export function usePaginatedSearch<T>(
     nextPage,
     prevPage,
   }
-} 
+}

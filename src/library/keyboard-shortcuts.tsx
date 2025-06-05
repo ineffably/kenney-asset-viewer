@@ -107,4 +107,4 @@ export const KeyboardShortcutsHelp = () => {
       </div>
     </div>
   )
-} 
+}

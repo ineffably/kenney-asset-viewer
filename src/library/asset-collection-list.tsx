@@ -48,13 +48,21 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   }, [assetIndex, searchQuery, selectedCategory])
 
   const loadAssetIndex = async () => {
+    console.log('[COLLECTION-LIST] 🎬 Starting to load asset index')
+    const startTime = Date.now()
+
     try {
       setLoading(true)
       const index = await assetLoader.loadAssetIndex()
+      const loadTime = Date.now() - startTime
+      console.log(`[COLLECTION-LIST] ✅ Index loaded in ${loadTime}ms: ${index.totalFolders} folders, ${index.totalFiles} files`)
+      
       setAssetIndex(index)
       setFilteredCollections(index.folders)
       setError(null)
     } catch (err) {
+      const loadTime = Date.now() - startTime
+      console.error(`[COLLECTION-LIST] ❌ Failed to load index after ${loadTime}ms:`, err)
       setError(err instanceof Error ? err.message : 'Failed to load assets')
     } finally {
       setLoading(false)
@@ -169,7 +177,9 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
             collections
           </Text>
           <Text type="secondary">•</Text>
-          <Text type="secondary">{assetIndex.totalFiles.toLocaleString()} total files</Text>
+          <Text type="secondary">
+            {assetIndex.totalFiles.toLocaleString()} total files
+          </Text>
         </Space>
       </div>
 
@@ -201,8 +211,16 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
                   height: '100%',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-                  <FolderOutlined style={{ marginRight: '8px', fontSize: '16px' }} />
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginBottom: '8px',
+                  }}
+                >
+                  <FolderOutlined
+                    style={{ marginRight: '8px', fontSize: '16px' }}
+                  />
                   <Title
                     level={5}
                     style={{
@@ -220,7 +238,11 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
                   </Title>
                 </div>
                 <div style={{ marginTop: 'auto' }}>
-                  <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                  <Space
+                    direction="vertical"
+                    size="small"
+                    style={{ width: '100%' }}
+                  >
                     <Tag color={getCategoryColor(collection.category)}>
                       {collection.category}
                     </Tag>
@@ -236,4 +258,4 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
       />
     </div>
   )
-} 
+}

@@ -57,7 +57,15 @@ export interface CrawlerStats {
   typeDistribution: Record<AssetType, number>
 }
 
-const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.svg']
+const IMAGE_EXTENSIONS = [
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.bmp',
+  '.webp',
+  '.svg',
+]
 const AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac']
 const DOCUMENT_EXTENSIONS = ['.txt', '.md', '.html', '.pdf', '.doc', '.docx']
 const ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz']
@@ -88,8 +96,15 @@ export function getAssetType(extension: string): AssetType {
 /**
  * Crawls a directory structure and builds an asset collection
  */
-export async function crawlAssets(options: CrawlerOptions): Promise<AssetCollection> {
-  const { rootPath, maxDepth = 10, excludePatterns = [], includeHidden = false } = options
+export async function crawlAssets(
+  options: CrawlerOptions
+): Promise<AssetCollection> {
+  const {
+    rootPath,
+    maxDepth = 10,
+    excludePatterns = [],
+    includeHidden = false,
+  } = options
 
   try {
     // Verify root path exists
@@ -291,4 +306,4 @@ export function formatFileSize(bytes: number): string {
 
 export function getFileExtension(filename: string): string {
   return extname(filename).toLowerCase()
-} 
+}

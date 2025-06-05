@@ -14,6 +14,7 @@ import {
   Breadcrumb,
   Image,
   Empty,
+  Pagination,
 } from 'antd'
 import {
   ArrowLeftOutlined,
@@ -24,6 +25,7 @@ import {
 } from '@ant-design/icons'
 import { AssetLoader, AssetCollection, AssetFile } from './asset-loader'
 import { AssetImageModal } from './asset-image-modal'
+import { usePaginatedSearch } from './virtual-list-hook'
 
 const { Title, Text } = Typography
 const { Search } = Input
@@ -38,7 +40,6 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
   onBack,
 }) => {
   const [collection, setCollection] = useState<AssetCollection | null>(null)
-  const [filteredAssets, setFilteredAssets] = useState<AssetFile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -47,45 +48,47 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
 
   const assetLoader = AssetLoader.getInstance()
 
+  // Use paginated search for better performance
+  const {
+    currentItems: filteredAssets,
+    currentPage,
+    totalPages,
+    totalItems,
+    hasNext,
+    hasPrev,
+    goToPage,
+    nextPage,
+    prevPage,
+  } = usePaginatedSearch(
+    collection?.files || [],
+    searchQuery,
+    ['name', 'path'],
+    24 // Show 24 items per page (4 rows of 6 items)
+  )
+
   useEffect(() => {
     loadCollection()
   }, [jsonFile])
 
-  useEffect(() => {
-    if (collection) {
-      filterAssets()
-    }
-  }, [collection, searchQuery])
-
   const loadCollection = async () => {
+    console.log(`[VIEWER] 🎬 Starting to load collection: ${jsonFile}`)
+    const startTime = Date.now()
+
     try {
       setLoading(true)
       const data = await assetLoader.loadAssetCollection(jsonFile)
+      const loadTime = Date.now() - startTime
+      console.log(`[VIEWER] ✅ Collection loaded in ${loadTime}ms: ${data.name} (${data.files.length} files)`)
+      
       setCollection(data)
-      setFilteredAssets(data.files)
       setError(null)
     } catch (err) {
+      const loadTime = Date.now() - startTime
+      console.error(`[VIEWER] ❌ Failed to load collection after ${loadTime}ms:`, err)
       setError(err instanceof Error ? err.message : 'Failed to load collection')
     } finally {
       setLoading(false)
     }
-  }
-
-  const filterAssets = () => {
-    if (!collection) return
-
-    if (!searchQuery.trim()) {
-      setFilteredAssets(collection.files)
-      return
-    }
-
-    const lowerQuery = searchQuery.toLowerCase()
-    const filtered = collection.files.filter(
-      (file) =>
-        file.name.toLowerCase().includes(lowerQuery) ||
-        file.path.toLowerCase().includes(lowerQuery)
-    )
-    setFilteredAssets(filtered)
   }
 
   const handleSearch = (value: string) => {
@@ -105,9 +108,14 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
 
   const getFilePreview = (file: AssetFile) => {
     const ext = file.name.split('.').pop()?.toLowerCase()
-    const isImage = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(ext || '')
-    
+    const isImage = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(
+      ext || ''
+    )
+
     if (isImage) {
+      // Convert file path to URL path for serving
+      const imageUrl = `/assets/${file.path}`
+      
       return (
         <div
           style={{ cursor: 'pointer', position: 'relative' }}
@@ -118,7 +126,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
           }}
         >
           <Image
-            src={file.path}
+            src={imageUrl}
             alt={file.name}
             width={120}
             height={80}
@@ -143,7 +151,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
         </div>
       )
     }
-    
+
     return (
       <div
         style={{
@@ -250,7 +258,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
         <Col xs={24} sm={6}>
           <div style={{ textAlign: 'right' }}>
             <Text type="secondary">
-              {filteredAssets.length} of {collection.files.length} files
+              {totalItems} of {collection.files.length} files
             </Text>
           </div>
         </Col>
@@ -263,7 +271,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
           sm: 2,
           md: 3,
           lg: 4,
-          xl: 5,
+          xl: 6,
           xxl: 6,
         }}
         dataSource={filteredAssets}
@@ -302,19 +310,37 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
               </div>
             </Card>
           </List.Item>
-                  )}
-        />
-
-        {selectedImage && (
-          <AssetImageModal
-            visible={isModalVisible}
-            onClose={handleCloseModal}
-            imageSrc={selectedImage.path}
-            imageAlt={selectedImage.name}
-            fileName={selectedImage.name}
-            filePath={selectedImage.path}
-          />
         )}
-      </div>
-    )
-  } 
+      />
+
+      {totalPages > 1 && (
+        <Row justify="center" style={{ marginTop: '24px' }}>
+          <Col>
+            <Pagination
+              current={currentPage}
+              total={totalItems}
+              pageSize={24}
+              showSizeChanger={false}
+              showQuickJumper
+              showTotal={(total, range) =>
+                `${range[0]}-${range[1]} of ${total} files`
+              }
+              onChange={goToPage}
+            />
+          </Col>
+        </Row>
+      )}
+
+      {selectedImage && (
+        <AssetImageModal
+          visible={isModalVisible}
+          onClose={handleCloseModal}
+          imageSrc={`/assets/${selectedImage.path}`}
+          imageAlt={selectedImage.name}
+          fileName={selectedImage.name}
+          filePath={selectedImage.path}
+        />
+      )}
+    </div>
+  )
+}

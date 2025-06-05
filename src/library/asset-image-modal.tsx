@@ -178,4 +178,4 @@ export const AssetImageModal: React.FC<AssetImageModalProps> = ({
       </div>
     </Modal>
   )
-} 
+}
