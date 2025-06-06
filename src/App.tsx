@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react'
-import { Layout, Typography, Space, Button } from 'antd'
+import { Layout, Typography, Space } from 'antd'
 import { Router, Route, Switch } from 'wouter'
 import { useHashLocation } from 'wouter/use-hash-location'
 import { AssetCollectionList } from './library/asset-collection-list'
 import { AssetViewer } from './library/asset-viewer'
-import { ThemeToggle } from './library/theme-toggle'
+import { StickyHeader } from './library/sticky-header'
 import { CollectionLookup } from './library/collection-lookup'
 import { AssetLoader } from './library/asset-loader'
 import { navigateToCollection } from './library/navigation-utils'
 import type { AssetIndex } from './library/asset-loader'
 import './App.css'
 
-const { Header, Content, Footer } = Layout
-const { Title, Text } = Typography
+const { Content, Footer } = Layout
+const { Text } = Typography
 
 // Collection lookup for routing
 let collectionLookup: CollectionLookup | null = null
@@ -83,49 +83,88 @@ const CollectionRoute: React.FC<{ params: { slug: string } }> = ({
 }
 
 function App() {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const [categories, setCategories] = useState<string[]>([])
+
+  useEffect(() => {
+    // Load categories when app starts
+    const loadCategories = async () => {
+      try {
+        const assetLoader = AssetLoader.getInstance()
+        const cats = assetLoader.getCategories()
+        setCategories(cats)
+      } catch (error) {
+        console.error('Failed to load categories:', error)
+      }
+    }
+    loadCategories()
+  }, [])
+
+  const handleSearch = (value: string) => {
+    setSearchQuery(value)
+  }
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value)
+  }
+
   return (
     <Router hook={useHashLocation}>
       <Layout className="app-layout">
-        <Header className="app-header">
-          <div className="app-header-content">
-            <Space align="center" size="large">
-              <Title level={2} className="app-title">
-                kenney.nl Asset Viewer
-              </Title>
-            </Space>
-            <Space align="center" size="middle">
-              <Button
-                type="primary"
-                href="https://kenney.nl"
-                target="_blank"
-                rel="noopener noreferrer"
-                size="small"
-              >
-                Visit Kenney.nl
-              </Button>
-              <ThemeToggle />
-            </Space>
-          </div>
-        </Header>
-
-        <Content className="app-content">
-          <div className="content-container">
-            <Switch>
-              <Route
-                path="/"
-                component={() => (
-                  <AssetCollectionList
-                    onCollectionSelect={navigateToCollection}
-                  />
-                )}
+        <Switch>
+          <Route path="/">
+            <StickyHeader
+              searchQuery={searchQuery}
+              selectedCategory={selectedCategory}
+              categories={categories}
+              onSearch={handleSearch}
+              onCategoryChange={handleCategoryChange}
+              showSearchFilter={true}
+            />
+            <Content className="app-content">
+              <div className="content-container">
+                <AssetCollectionList
+                  onCollectionSelect={navigateToCollection}
+                  searchQuery={searchQuery}
+                  selectedCategory={selectedCategory}
+                />
+              </div>
+            </Content>
+          </Route>
+          <Route path="/collection/:slug" component={({ params }) => (
+            <>
+              <StickyHeader
+                searchQuery=""
+                selectedCategory=""
+                categories={[]}
+                onSearch={() => {}}
+                onCategoryChange={() => {}}
+                showSearchFilter={false}
               />
-              <Route path="/collection/:slug" component={CollectionRoute} />
-              <Route>
+              <Content className="app-content">
+                <div className="content-container">
+                  <CollectionRoute params={params} />
+                </div>
+              </Content>
+            </>
+          )} />
+          <Route>
+            <StickyHeader
+              searchQuery=""
+              selectedCategory=""
+              categories={[]}
+              onSearch={() => {}}
+              onCategoryChange={() => {}}
+              showSearchFilter={false}
+            />
+            <Content className="app-content">
+              <div className="content-container">
                 <div>Page not found</div>
-              </Route>
-            </Switch>
-          </div>
-        </Content>
+              </div>
+            </Content>
+          </Route>
+        </Switch>
 
         <Footer className="app-footer">
           <Space

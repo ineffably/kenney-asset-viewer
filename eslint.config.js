@@ -24,6 +24,9 @@ export default [
         KeyboardEvent: 'readonly',
         Event: 'readonly',
         HTMLElement: 'readonly',
+        HTMLImageElement: 'readonly',
+        HTMLDivElement: 'readonly',
+        IntersectionObserver: 'readonly',
       },
     },
     plugins: {

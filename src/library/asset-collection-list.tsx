@@ -2,18 +2,14 @@ import React, { useState, useEffect } from 'react'
 import {
   Card,
   List,
-  Input,
-  Select,
   Space,
   Typography,
   Tag,
-  Row,
-  Col,
   Spin,
   Alert,
   Carousel,
 } from 'antd'
-import { SearchOutlined, FolderOutlined } from '@ant-design/icons'
+import { FolderOutlined } from '@ant-design/icons'
 import { AssetLoader, AssetIndex } from './asset-loader'
 import {
   findPreviewImages,
@@ -21,17 +17,20 @@ import {
   PreviewImage,
 } from './preview-image-finder'
 import { UniversalMediaModal } from './universal-media-modal'
+import { AnimatedImage } from './animated-image'
 
 const { Title, Text } = Typography
-const { Search } = Input
-const { Option } = Select
 
 interface AssetCollectionListProps {
   onCollectionSelect: (collectionName: string) => void
+  searchQuery?: string
+  selectedCategory?: string
 }
 
 export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   onCollectionSelect,
+  searchQuery = '',
+  selectedCategory = '',
 }) => {
   const [assetIndex, setAssetIndex] = useState<AssetIndex | null>(null)
   const [filteredCollections, setFilteredCollections] = useState<
@@ -39,8 +38,6 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   >([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [previewImages, setPreviewImages] = useState<
     Map<string, PreviewImage[]>
   >(new Map())
@@ -97,13 +94,6 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
     setFilteredCollections(results)
   }
 
-  const handleSearch = (value: string) => {
-    setSearchQuery(value)
-  }
-
-  const handleCategoryChange = (value: string) => {
-    setSelectedCategory(value)
-  }
 
   const loadPreviewImagesForCollection = async (jsonFile: string) => {
     if (previewImages.has(jsonFile)) {
@@ -172,14 +162,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
   if (loading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '400px',
-        }}
-      >
+      <div className="collection-loading-container">
         <Spin size="large" />
       </div>
     )
@@ -193,7 +176,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
         type="error"
         showIcon
         action={
-          <button onClick={loadAssetIndex} style={{ marginLeft: '8px' }}>
+          <button onClick={loadAssetIndex} className="collection-error-container">
             Retry
           </button>
         }
@@ -202,7 +185,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   }
 
   if (!assetIndex) {
-    return <div>No asset data available</div>
+    return <div className="collection-no-data">No asset data available</div>
   }
 
   // Component to render preview images in card body with carousel
@@ -234,18 +217,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
     if (!loaded || previews.length === 0) {
       return (
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            backgroundColor: 'var(--bg-primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--text-secondary)',
-            fontSize: '15px',
-          }}
-        >
+        <div className="collection-preview-placeholder">
           No preview available
         </div>
       )
@@ -267,7 +239,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
           }
           title={`Click to preview: ${primaryPreview.name}`}
         >
-          <img
+          <AnimatedImage
             src={getPreviewImageUrl(primaryPreview.path)}
             alt={primaryPreview.name}
             style={{
@@ -275,6 +247,26 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
               height: '100%',
               objectFit: 'cover',
             }}
+            lazy={true}
+            placeholder={
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  backgroundColor: 'var(--bg-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-secondary)',
+                  fontSize: '14px',
+                }}
+              >
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ marginBottom: '8px' }}>🖼️</div>
+                  <div>Loading image...</div>
+                </div>
+              </div>
+            }
           />
         </div>
       )
@@ -311,7 +303,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
                 }
                 title={`Click to preview: ${preview.name}`}
               >
-                <img
+                <AnimatedImage
                   src={getPreviewImageUrl(preview.path)}
                   alt={preview.name}
                   style={{
@@ -319,6 +311,26 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
                     height: '100%',
                     objectFit: 'cover',
                   }}
+                  lazy={true}
+                  placeholder={
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        backgroundColor: 'var(--bg-primary)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--text-secondary)',
+                        fontSize: '14px',
+                      }}
+                    >
+                      <div style={{ textAlign: 'center' }}>
+                        <div style={{ marginBottom: '8px' }}>🖼️</div>
+                        <div>Loading...</div>
+                      </div>
+                    </div>
+                  }
                 />
                 {/* Image type indicator */}
                 <div
@@ -401,7 +413,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
         }
         title={`Preview: ${primaryPreview.name}`}
       >
-        <img
+        <AnimatedImage
           src={getPreviewImageUrl(primaryPreview.path)}
           alt={primaryPreview.name}
           style={{
@@ -409,6 +421,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
             height: '100%',
             objectFit: 'cover',
           }}
+          lazy={true}
         />
         {previews.length > 1 && (
           <div
@@ -432,42 +445,15 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
   return (
     <div>
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-        <Col xs={24} sm={12}>
-          <Search
-            placeholder="Search asset collections..."
-            allowClear
-            size="large"
-            prefix={<SearchOutlined />}
-            onSearch={handleSearch}
-            onChange={(e) => handleSearch(e.target.value)}
-          />
-        </Col>
-        <Col xs={24} sm={12}>
-          <Select
-            placeholder="Filter by category"
-            size="large"
-            style={{ width: '100%' }}
-            allowClear
-            onChange={handleCategoryChange}
-          >
-            {assetLoader.getCategories().map((category) => (
-              <Option key={category} value={category}>
-                {category}
-              </Option>
-            ))}
-          </Select>
-        </Col>
-      </Row>
 
-      <div style={{ marginBottom: '16px' }}>
+      <div className="collection-stats">
         <Space>
-          <Text style={{ color: '#ffffff', fontWeight: 500 }}>
+          <Text className="collection-stats-text">
             Showing {filteredCollections.length} of {assetIndex.totalFolders}{' '}
             collections
           </Text>
-          <Text style={{ color: '#ffffff', fontWeight: 500 }}>•</Text>
-          <Text style={{ color: '#ffffff', fontWeight: 500 }}>
+          <Text className="collection-stats-text">•</Text>
+          <Text className="collection-stats-text">
             {assetIndex.totalFiles.toLocaleString()} total files
           </Text>
         </Space>
@@ -490,64 +476,33 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
               hoverable
               size="small"
               onClick={() => onCollectionSelect(collection.name)}
-              style={{ height: '280px', position: 'relative' }}
-              bodyStyle={{ padding: 0, height: '100%' }}
+              className="collection-card"
+              styles={{ body: { padding: 0, height: '100%' } }}
             >
               <PreviewImageThumbnail collection={collection} />
 
               {/* Preview Image Background - Made taller for carousel */}
-              <div style={{ height: '200px', position: 'relative' }}>
+              <div className="collection-preview-body">
                 <PreviewImageBody collection={collection} />
               </div>
 
               {/* Clean Metadata Section */}
-              <div
-                style={{
-                  padding: '12px',
-                  height: '80px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  backgroundColor: 'var(--bg-secondary)',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginBottom: '4px',
-                  }}
-                >
-                  <FolderOutlined
-                    style={{ marginRight: '8px', fontSize: '18px' }}
-                  />
+              <div className="collection-metadata">
+                <div className="collection-title-row">
+                  <FolderOutlined className="collection-folder-icon" />
                   <Title
                     level={5}
-                    style={{
-                      margin: 0,
-                      fontSize: '16px',
-                      lineHeight: '1.2',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      flex: 1,
-                    }}
+                    className="collection-title"
                     title={collection.name}
                   >
                     {collection.name}
                   </Title>
                 </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
+                <div className="collection-bottom-row">
                   <Tag color={getCategoryColor(collection.category)}>
                     {collection.category}
                   </Tag>
-                  <Text type="secondary" style={{ fontSize: '14px' }}>
+                  <Text type="secondary" className="collection-file-count">
                     {collection.fileCount.toLocaleString()} files
                   </Text>
                 </div>

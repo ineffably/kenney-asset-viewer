@@ -7,13 +7,11 @@
 
 .app-header {
   background: var(--bg-secondary);
-  box-shadow: 0 2px 8px var(--shadow);
   padding: 0 var(--spacing-xl);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-color);
-  height: 48px;
+  height: 64px;
 }
 
 .app-header-content {
