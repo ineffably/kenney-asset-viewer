@@ -28,7 +28,8 @@
     "antd": "^5.25.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "three": "^0.172.0"
+    "three": "^0.172.0",
+    "wouter": "^3.7.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",

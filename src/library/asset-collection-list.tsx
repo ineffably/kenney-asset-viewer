@@ -27,7 +27,7 @@ const { Search } = Input
 const { Option } = Select
 
 interface AssetCollectionListProps {
-  onCollectionSelect: (jsonFile: string, collectionName: string) => void
+  onCollectionSelect: (collectionName: string) => void
 }
 
 export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
@@ -49,6 +49,9 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
     useState<PreviewImage | null>(null)
   const [allPreviewImages, setAllPreviewImages] = useState<PreviewImage[]>([])
   const [currentPreviewIndex, setCurrentPreviewIndex] = useState(0)
+  const [selectedCollectionName, setSelectedCollectionName] = useState<
+    string | null
+  >(null)
 
   const assetLoader = AssetLoader.getInstance()
 
@@ -63,26 +66,15 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   }, [assetIndex, searchQuery, selectedCategory])
 
   const loadAssetIndex = async () => {
-    console.log('[COLLECTION-LIST] 🎬 Starting to load asset index')
-    const startTime = Date.now()
-
     try {
       setLoading(true)
       const index = await assetLoader.loadAssetIndex()
-      const loadTime = Date.now() - startTime
-      console.log(
-        `[COLLECTION-LIST] ✅ Index loaded in ${loadTime}ms: ${index.totalFolders} folders, ${index.totalFiles} files`
-      )
 
       setAssetIndex(index)
       setFilteredCollections(index.folders)
       setError(null)
     } catch (err) {
-      const loadTime = Date.now() - startTime
-      console.error(
-        `[COLLECTION-LIST] ❌ Failed to load index after ${loadTime}ms:`,
-        err
-      )
+      console.error('[COLLECTION-LIST] ❌ Failed to load index:', err)
       setError(err instanceof Error ? err.message : 'Failed to load assets')
     } finally {
       setLoading(false)
@@ -123,19 +115,15 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
       const previews = findPreviewImages(collection.files)
       setPreviewImages((prev) => new Map(prev).set(jsonFile, previews))
       return previews
-    } catch (error) {
-      console.error(
-        'Failed to load preview images for collection:',
-        jsonFile,
-        error
-      )
+    } catch {
       return []
     }
   }
 
   const handlePreviewImageClick = (
     e: React.MouseEvent,
-    previewImage: PreviewImage
+    previewImage: PreviewImage,
+    collectionName?: string
   ) => {
     e.stopPropagation() // Prevent card click
 
@@ -150,12 +138,14 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
     setCurrentPreviewIndex(
       allPreviews.findIndex((p) => p.path === previewImage.path)
     )
+    setSelectedCollectionName(collectionName || null)
     setPreviewModalOpen(true)
   }
 
   const handlePreviewModalClose = () => {
     setPreviewModalOpen(false)
     setSelectedPreviewImage(null)
+    setSelectedCollectionName(null)
   }
 
   const handlePreviewNavigation = (direction: 'prev' | 'next') => {
@@ -272,7 +262,9 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
             cursor: 'pointer',
             overflow: 'hidden',
           }}
-          onClick={(e) => handlePreviewImageClick(e, primaryPreview)}
+          onClick={(e) =>
+            handlePreviewImageClick(e, primaryPreview, collection.name)
+          }
           title={`Click to preview: ${primaryPreview.name}`}
         >
           <img
@@ -314,7 +306,9 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
                   overflow: 'hidden',
                   position: 'relative',
                 }}
-                onClick={(e) => handlePreviewImageClick(e, preview)}
+                onClick={(e) =>
+                  handlePreviewImageClick(e, preview, collection.name)
+                }
                 title={`Click to preview: ${preview.name}`}
               >
                 <img
@@ -402,7 +396,9 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
           overflow: 'hidden',
           boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
         }}
-        onClick={(e) => handlePreviewImageClick(e, primaryPreview)}
+        onClick={(e) =>
+          handlePreviewImageClick(e, primaryPreview, collection.name)
+        }
         title={`Preview: ${primaryPreview.name}`}
       >
         <img
@@ -466,12 +462,12 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
       <div style={{ marginBottom: '16px' }}>
         <Space>
-          <Text type="secondary">
+          <Text style={{ color: '#ffffff', fontWeight: 500 }}>
             Showing {filteredCollections.length} of {assetIndex.totalFolders}{' '}
             collections
           </Text>
-          <Text type="secondary">•</Text>
-          <Text type="secondary">
+          <Text style={{ color: '#ffffff', fontWeight: 500 }}>•</Text>
+          <Text style={{ color: '#ffffff', fontWeight: 500 }}>
             {assetIndex.totalFiles.toLocaleString()} total files
           </Text>
         </Space>
@@ -493,9 +489,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
             <Card
               hoverable
               size="small"
-              onClick={() =>
-                onCollectionSelect(collection.jsonFile, collection.name)
-              }
+              onClick={() => onCollectionSelect(collection.name)}
               style={{ height: '280px', position: 'relative' }}
               bodyStyle={{ padding: 0, height: '100%' }}
             >
@@ -574,6 +568,12 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
           totalCount={allPreviewImages.length}
           onPrevious={() => handlePreviewNavigation('prev')}
           onNext={() => handlePreviewNavigation('next')}
+          collectionName={selectedCollectionName || undefined}
+          onViewAssets={
+            selectedCollectionName
+              ? () => onCollectionSelect(selectedCollectionName)
+              : undefined
+          }
         />
       )}
     </div>

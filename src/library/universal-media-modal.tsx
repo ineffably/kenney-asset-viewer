@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { Modal } from 'antd'
 import '@google/model-viewer'
 import { getMediaInfo, MediaInfo } from './media-detector'
+import { getThemeColors } from './theme-utils'
 
 // Extend the JSX types to include model-viewer
 /* eslint-disable @typescript-eslint/no-namespace */
@@ -33,11 +34,15 @@ interface UniversalMediaModalProps {
   totalCount: number
   onPrevious: () => void
   onNext: () => void
+  // Collection context for enhanced navigation
+  collectionName?: string
+  onViewAssets?: () => void
 }
 
 const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
   const [zoom, setZoom] = React.useState(100)
   const [isActualSize, setIsActualSize] = React.useState(false)
+  const themeColors = getThemeColors()
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault()
@@ -65,7 +70,7 @@ const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
         justifyContent: 'center',
         alignItems: 'center',
         height: '70vh',
-        backgroundColor: 'var(--bg-primary)',
+        backgroundColor: themeColors.neutralBackground,
         borderRadius: '8px',
         position: 'relative',
         overflow: 'hidden',
@@ -131,6 +136,7 @@ const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
 const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
   const [isLoading, setIsLoading] = React.useState(true)
   const [hasError, setHasError] = React.useState(false)
+  const themeColors = getThemeColors()
 
   React.useEffect(() => {
     console.log('[3D VIEWER] Loading model:', src)
@@ -144,7 +150,7 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
       style={{
         width: '100%',
         height: '70vh',
-        backgroundColor: 'var(--bg-primary)',
+        backgroundColor: themeColors.neutralBackground,
         borderRadius: '8px',
         overflow: 'hidden',
         position: 'relative',
@@ -211,6 +217,8 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
 }
 
 const AudioViewer: React.FC<{ src: string }> = ({ src }) => {
+  const themeColors = getThemeColors()
+
   return (
     <div
       style={{
@@ -218,7 +226,7 @@ const AudioViewer: React.FC<{ src: string }> = ({ src }) => {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '50vh',
-        backgroundColor: 'var(--bg-primary)',
+        backgroundColor: themeColors.neutralBackground,
         borderRadius: '8px',
         flexDirection: 'column',
         gap: '16px',
@@ -234,13 +242,15 @@ const AudioViewer: React.FC<{ src: string }> = ({ src }) => {
 }
 
 const VideoViewer: React.FC<{ src: string }> = ({ src }) => {
+  const themeColors = getThemeColors()
+
   return (
     <div
       style={{
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#000',
+        backgroundColor: themeColors.neutralBackground,
         borderRadius: '8px',
         minHeight: '70vh',
       }}
@@ -257,6 +267,8 @@ const UnknownViewer: React.FC<{ fileName: string; extension: string }> = ({
   fileName,
   extension,
 }) => {
+  const themeColors = getThemeColors()
+
   return (
     <div
       style={{
@@ -264,7 +276,7 @@ const UnknownViewer: React.FC<{ fileName: string; extension: string }> = ({
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '50vh',
-        backgroundColor: 'var(--bg-primary)',
+        backgroundColor: themeColors.bgPrimary,
         borderRadius: '8px',
         flexDirection: 'column',
         gap: '16px',
@@ -273,7 +285,7 @@ const UnknownViewer: React.FC<{ fileName: string; extension: string }> = ({
       <div style={{ fontSize: '60px' }}>📄</div>
       <div style={{ textAlign: 'center' }}>
         <div style={{ fontSize: '20px', fontWeight: 'bold' }}>{fileName}</div>
-        <div style={{ fontSize: '18px', color: 'var(--text-secondary)' }}>
+        <div style={{ fontSize: '18px', color: themeColors.textSecondary }}>
           {extension.toUpperCase()} file - Preview not available
         </div>
       </div>
@@ -291,8 +303,11 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
   totalCount,
   onPrevious,
   onNext,
+  collectionName,
+  onViewAssets,
 }) => {
   const mediaInfo: MediaInfo = getMediaInfo(mediaName)
+  const themeColors = getThemeColors()
 
   // Keyboard navigation
   useEffect(() => {
@@ -368,36 +383,65 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             padding: '16px 24px',
-            borderBottom: '1px solid var(--border-color)',
+            borderBottom: `1px solid ${themeColors.borderColor}`,
           }}
         >
           <div>
             <div style={{ fontWeight: 'bold', fontSize: '20px' }}>
               {mediaName}
             </div>
-            <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
+            <div style={{ fontSize: '14px', color: themeColors.textSecondary }}>
               {getMediaTypeLabel()} • {mediaPath}
             </div>
+            {collectionName && (
+              <div
+                style={{
+                  fontSize: '13px',
+                  color: themeColors.accentColor,
+                  marginTop: '4px',
+                }}
+              >
+                From: {collectionName}
+              </div>
+            )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            {onViewAssets && collectionName && (
+              <button
+                onClick={onViewAssets}
+                style={{
+                  padding: '8px 16px',
+                  border: '1px solid #64748b',
+                  borderRadius: '6px',
+                  backgroundColor: '#64748b',
+                  cursor: 'pointer',
+                  color: themeColors.bgPrimary,
+                  fontSize: '14px',
+                }}
+              >
+                View Assets for {collectionName}
+              </button>
+            )}
             <button
               onClick={onPrevious}
               disabled={currentIndex === 0}
               style={{
                 padding: '8px 16px',
-                border: '1px solid var(--border-color)',
+                border: `1px solid ${themeColors.borderColor}`,
                 borderRadius: '6px',
                 backgroundColor:
                   currentIndex === 0
-                    ? 'var(--bg-primary)'
-                    : 'var(--bg-secondary)',
+                    ? themeColors.bgPrimary
+                    : themeColors.bgSecondary,
                 cursor: currentIndex === 0 ? 'not-allowed' : 'pointer',
-                color: 'var(--text-primary)',
+                color: themeColors.textPrimary,
               }}
             >
               ← Previous
             </button>
-            <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
+            <span
+              style={{ fontSize: '14px', color: themeColors.textSecondary }}
+            >
               {currentIndex + 1} of {totalCount}
             </span>
             <button
@@ -405,15 +449,15 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               disabled={currentIndex === totalCount - 1}
               style={{
                 padding: '8px 16px',
-                border: '1px solid var(--border-color)',
+                border: `1px solid ${themeColors.borderColor}`,
                 borderRadius: '6px',
                 backgroundColor:
                   currentIndex === totalCount - 1
-                    ? 'var(--bg-primary)'
-                    : 'var(--bg-secondary)',
+                    ? themeColors.bgPrimary
+                    : themeColors.bgSecondary,
                 cursor:
                   currentIndex === totalCount - 1 ? 'not-allowed' : 'pointer',
-                color: 'var(--text-primary)',
+                color: themeColors.textPrimary,
               }}
             >
               Next →
@@ -429,7 +473,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             marginTop: '16px',
             textAlign: 'center',
             fontSize: '12px',
-            color: 'var(--text-secondary)',
+            color: themeColors.textSecondary,
           }}
         >
           Use arrow keys to navigate • Press ESC to close

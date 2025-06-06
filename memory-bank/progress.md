@@ -1,10 +1,149 @@
 # Progress Updates for Kenney Asset Viewer
 
-## Latest Update: 2025-01-28 20:45
+## Latest Update: 2025-01-28 22:00
 
-### Current Status: CSS ARCHITECTURE OPTIMIZED ✅
+### Current Status: MODAL THEMING & UI POLISH COMPLETED ✅
 
-**LATEST STATUS: CSS architecture completely refactored with centralized styling system and enhanced font sizes.**
+**LATEST STATUS: Completed modal background theming and enhanced UI text visibility for better user experience.**
+
+**Modal Background & Text Improvements:**
+- ✅ **Neutral Background Fix**: Implemented `neutralBackground` in theme utilities for consistent modal backgrounds
+- ✅ **Cross-Theme Compatibility**: Modal backgrounds now use neutral gray (#f5f5f5 light, #404040 dark) instead of theme-dependent colors
+- ✅ **All Viewers Updated**: Image, Model, Audio, Video, and Unknown viewers use consistent neutral backgrounds
+- ✅ **Stats Text Enhancement**: Collection stats text ("Showing 248 of 248 collections • 82,011 total files") now uses bright white (#ffffff) with medium font weight for better visibility
+
+**Technical Implementation:**
+- **Enhanced Theme Utilities** (`src/library/theme-utils.ts`):
+  - Added `neutralBackground` property for consistent modal backgrounds across themes
+  - Light theme: `#f5f5f5` (neutral light gray)
+  - Dark theme: `#404040` (neutral medium gray)
+- **Modal Viewer Consistency**: All modal viewers now use `themeColors.neutralBackground` instead of `themeColors.bgPrimary`
+- **Text Visibility**: Stats text updated from `type="secondary"` to custom white styling with `color: '#ffffff'` and `fontWeight: 500`
+
+**User Experience Improvements:**
+- **Visual Consistency**: Modal backgrounds match asset card styling across all themes
+- **Better Readability**: Stats text now pops with bright white color instead of dimmed secondary text
+- **Theme Independence**: Modal backgrounds remain consistent regardless of light/dark theme selection
+- **Professional Appearance**: Neutral backgrounds provide clean, distraction-free media viewing
+
+**Components Updated:**
+- `src/library/theme-utils.ts` - ENHANCED: Added neutralBackground for cross-theme modal consistency
+- `src/library/universal-media-modal.tsx` - UPDATED: All viewers use neutralBackground instead of bgPrimary
+- `src/library/asset-collection-list.tsx` - UPDATED: Stats text styling for better visibility
+
+This enhancement ensures modal backgrounds are visually consistent and text elements have proper contrast and visibility across all themes, completing the theming and UI polish phase.
+
+---
+
+## Previous Update: 2025-01-28 21:45
+
+### CSS VARIABLE RESOLUTION COMPLETED ✅
+
+**Fixed CSS variable resolution in Ant Design modals by implementing theme utilities system.**
+
+**CSS Variable Resolution Problem Solved:**
+- ✅ **Issue Identified**: CSS variables not resolving in Ant Design modals due to portal rendering outside main DOM tree
+- ✅ **Theme Utilities Created**: New `src/library/theme-utils.ts` with functions to get computed CSS variable values
+- ✅ **Modal Background Fix**: All modal viewers now use computed theme colors instead of CSS variables
+- ✅ **Consistent Theming**: Modal backgrounds now properly show neutral gray in both light and dark modes
+
+**Technical Solution Implemented:**
+- **Theme Utilities** (`src/library/theme-utils.ts`):
+  - `getCSSVariable()`: Reads computed CSS variable values from document root
+  - `getThemeColors()`: Returns theme colors with fallbacks for reliability
+  - `isDarkMode()`: Detects current theme mode
+- **Modal Viewer Updates**: All viewers (Image, Model, Audio, Video, Unknown) updated to use theme utilities
+- **Navigation Button Fix**: Modal navigation buttons now use computed colors for proper theming
+
+**Components Updated:**
+- `src/library/universal-media-modal.tsx` - All viewers and modal chrome updated with theme utilities
+- `src/library/theme-utils.ts` - NEW: CSS variable resolution utilities
+
+**User Experience Improvements:**
+- **Consistent Backgrounds**: Modal preview backgrounds now match asset card neutral gray
+- **Proper Dark Mode**: All modal elements respect theme colors in both light and dark modes  
+- **Visual Consistency**: No more CSS variable resolution failures in modal portals
+- **Theme Reliability**: Fallback colors ensure consistent appearance even if CSS variables fail
+
+**Technical Benefits:**
+- **Portal Compatibility**: Works correctly with Ant Design's modal portal rendering
+- **Performance**: Computed values cached and reused efficiently
+- **Reliability**: Fallback colors prevent broken theming
+- **Maintainability**: Centralized theme color access across components
+
+This fix ensures that modal backgrounds and text colors work consistently across all themes, resolving the CSS variable resolution issue that was causing inconsistent theming in modal dialogs.
+
+---
+
+## Previous Update: 2025-01-28 21:30
+
+### WOUTER NAVIGATION IMPLEMENTED ✅
+
+**Hash-based routing with wouter implemented, enabling proper URL navigation and modal-to-viewer transitions.**
+
+**Wouter Navigation System Completed:**
+- ✅ **Hash-Based Routing**: Implemented wouter with `#/` base for client-side navigation
+- ✅ **Collection URL Slugs**: URL-safe slug generation from collection names (e.g., "Animal Pack" → "animal-pack")
+- ✅ **Route Structure**: Clean URLs like `#/collection/animal-pack` for direct asset collection access
+- ✅ **Collection Lookup System**: Efficient mapping between slugs and collection data for routing
+- ✅ **Enhanced Modal Navigation**: Preview modals now include collection context and "View Assets" button
+- ✅ **Browser Navigation**: Proper back/forward button support with URL state management
+- ✅ **Bookmarkable URLs**: Direct links to specific asset collections work correctly
+
+**New Navigation Architecture:**
+```
+Routes:
+├── #/                           → Home (AssetCollectionList)
+├── #/collection/{slug}          → Asset Viewer for specific collection
+└── 404 fallback               → Page not found
+```
+
+**Technical Implementation:**
+- **Navigation Utilities** (`src/library/navigation-utils.ts`): URL slug generation, parsing, and navigation helpers
+- **Collection Lookup** (`src/library/collection-lookup.ts`): Efficient slug-to-collection mapping with multiple lookup methods
+- **App Router** (`src/App.tsx`): Wouter integration with hash-based routing and collection route handling
+- **Enhanced Modal** (`src/library/universal-media-modal.tsx`): Collection context and "View Assets" navigation button
+- **Updated Collection List** (`src/library/asset-collection-list.tsx`): Integration with navigation system
+
+**Key Features Delivered:**
+- **URL Generation**: `createCollectionSlug()` converts names to URL-safe slugs
+- **Route Parsing**: `parseCollectionSlug()` extracts collection info from URLs
+- **Navigation Helpers**: `navigateToCollection()` and `navigateToHome()` for programmatic navigation
+- **Collection Context**: Preview modals show collection name and provide direct navigation to asset viewer
+- **Error Handling**: Proper 404 handling for invalid collection slugs
+- **Loading States**: Smooth transitions with loading indicators during route changes
+
+**User Experience Improvements:**
+- **Direct Collection Access**: Users can bookmark and share specific collection URLs
+- **Modal Enhancement**: Preview images now show collection context with "View Assets for {Collection}" button
+- **Seamless Navigation**: Clicking collection cards or modal buttons navigates via URL changes
+- **Browser Integration**: Back/forward buttons work correctly with application state
+- **URL Consistency**: All navigation maintains proper URL state for better UX
+
+**Files Created/Modified:**
+- `src/library/navigation-utils.ts` - NEW: URL slug generation and navigation utilities
+- `src/library/collection-lookup.ts` - NEW: Efficient collection mapping for routing
+- `src/App.tsx` - UPDATED: Wouter router integration with hash-based routing
+- `src/library/universal-media-modal.tsx` - UPDATED: Collection context and navigation button
+- `src/library/asset-collection-list.tsx` - UPDATED: Navigation integration and modal context
+- `package.json` - UPDATED: Added wouter dependency
+
+**Quality Assurance:**
+- All existing functionality preserved during navigation refactor
+- ESLint autofix applied throughout development
+- Proper TypeScript typing for all navigation utilities
+- Error handling for invalid routes and missing collections
+- Smooth transitions between home and collection views
+
+This enhancement transforms the application from state-based navigation to proper URL routing, enabling bookmarkable links, browser navigation, and enhanced modal-to-viewer workflows.
+
+---
+
+## Previous Update: 2025-01-28 20:45
+
+### CSS ARCHITECTURE OPTIMIZED ✅
+
+**CSS architecture completely refactored with centralized styling system and enhanced font sizes.**
 
 **Major CSS Architecture Transformation Completed:**
 - ✅ **CSS Variables System**: Comprehensive design token system with font sizes, spacing, colors, and transitions
