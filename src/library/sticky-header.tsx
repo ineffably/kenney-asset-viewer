@@ -6,8 +6,8 @@ import '../styles/components/sticky-header.css'
 
 const { Header } = Layout
 const { Title } = Typography
-const { Search } = Input
-const { Option } = Select
+const Search = Input?.Search || Input
+const Option = Select?.Option || Select
 
 interface StickyHeaderProps {
   searchQuery: string

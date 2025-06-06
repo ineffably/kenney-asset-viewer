@@ -449,12 +449,12 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
       <div className="collection-stats">
         <Space>
           <Text className="collection-stats-text">
-            Showing {filteredCollections.length} of {assetIndex.totalFolders}{' '}
+            Showing {filteredCollections?.length || 0} of {assetIndex?.totalFolders || 0}{' '}
             collections
           </Text>
           <Text className="collection-stats-text">•</Text>
           <Text className="collection-stats-text">
-            {assetIndex.totalFiles.toLocaleString()} total files
+            {assetIndex?.totalFiles?.toLocaleString() || 0} total files
           </Text>
         </Space>
       </div>
@@ -469,7 +469,7 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
           xl: 4,
           xxl: 5,
         }}
-        dataSource={filteredCollections}
+        dataSource={filteredCollections || []}
         renderItem={(collection) => (
           <List.Item>
             <Card

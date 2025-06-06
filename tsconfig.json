@@ -29,5 +29,6 @@
       "@/components/*": ["src/components/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "scripts"],
+  "exclude": ["tests", "**/*.test.ts", "**/*.test.tsx", "node_modules"]
 }

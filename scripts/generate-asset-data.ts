@@ -2,7 +2,7 @@
 // Generate asset data from Kenney game assets directory
 
 import { promises as fs } from 'fs'
-import { join, basename } from 'path'
+import { join } from 'path'
 
 interface SimpleAssetFile {
   name: string
