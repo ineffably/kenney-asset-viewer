@@ -45,11 +45,17 @@ export const AUDIO_EXTENSIONS = [
 ]
 
 export function isImageFile(filename: string): boolean {
+  if (!filename || typeof filename !== 'string') {
+    return false
+  }
   const ext = filename.split('.').pop()?.toLowerCase()
-  return IMAGE_EXTENSIONS.includes(`.${ext}`)
+  return ext ? IMAGE_EXTENSIONS.includes(`.${ext}`) : false
 }
 
 export function isAudioFile(filename: string): boolean {
+  if (!filename || typeof filename !== 'string') {
+    return false
+  }
   const ext = filename.split('.').pop()?.toLowerCase()
-  return AUDIO_EXTENSIONS.includes(`.${ext}`)
+  return ext ? AUDIO_EXTENSIONS.includes(`.${ext}`) : false
 }

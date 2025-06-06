@@ -24,4 +24,11 @@ export default {
   testEnvironmentOptions: {
     customExportConditions: ['node', 'node-addons'],
   },
+  moduleNameMapper: {
+    '^@google/model-viewer$': '<rootDir>/tests/__mocks__/@google/model-viewer.js',
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy'
+  },
+  transformIgnorePatterns: [
+    'node_modules/(?!(@google/model-viewer)/)'
+  ]
 };

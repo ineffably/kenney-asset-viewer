@@ -98,7 +98,7 @@ export function usePaginatedSearch<T>(
   const filteredItems = useMemo(() => {
     if (!searchQuery.trim()) return items
 
-    const lowerQuery = searchQuery.toLowerCase()
+    const lowerQuery = searchQuery.trim().toLowerCase()
     return items.filter((item) =>
       searchFields.some((field) => {
         const value = item[field]
