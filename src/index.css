@@ -1,46 +1,6 @@
-* {
-  box-sizing: border-box;
-}
-
-:root {
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-body {
-  margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: var(--bg-primary, #f5f5f5);
-  color: var(--text-primary, #000000d9);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-#root {
-  min-height: 100vh;
-}
-
-/* Ensure antd components work properly */
-.ant-layout {
-  background: transparent !important;
-}
-
-/* Dark mode styles for scrollbars */
-:root.dark ::-webkit-scrollbar {
-  width: 8px;
-}
-
-:root.dark ::-webkit-scrollbar-track {
-  background: #1f1f1f;
-}
-
-:root.dark ::-webkit-scrollbar-thumb {
-  background: #404040;
-  border-radius: 4px;
-}
-
-:root.dark ::-webkit-scrollbar-thumb:hover {
-  background: #505050;
-}
+/* Import CSS Architecture */
+@import './styles/variables.css';
+@import './styles/globals.css';
+@import './styles/components/asset-collection-list.css';
+@import './styles/components/asset-viewer.css';
+@import './styles/components/universal-media-modal.css';

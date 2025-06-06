@@ -1,0 +1,119 @@
+/* Asset Viewer Component Styles */
+
+.asset-viewer-container {
+  /* Main container styles handled by parent */
+}
+
+.asset-viewer-header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.asset-viewer-breadcrumb {
+  /* Handled by antd Breadcrumb component */
+}
+
+.asset-viewer-title-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.asset-viewer-title {
+  margin: 0;
+}
+
+.asset-viewer-controls {
+  margin-bottom: var(--spacing-xl);
+}
+
+.asset-viewer-stats {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.asset-viewer-grid {
+  /* Grid handled by antd List component */
+}
+
+.asset-file-card {
+  /* Card styles handled by antd Card component */
+}
+
+.asset-file-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.asset-file-preview {
+  width: 180px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  position: relative;
+}
+
+.asset-file-preview.non-previewable {
+  cursor: default;
+}
+
+.asset-file-preview-icon {
+  font-size: var(--font-icon);
+  opacity: 0.7;
+}
+
+.asset-file-preview-badge {
+  position: absolute;
+  bottom: var(--spacing-xs);
+  right: var(--spacing-xs);
+  background-color: rgba(0,0,0,0.6);
+  color: white;
+  font-size: var(--font-sm);
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+
+.asset-file-name-section {
+  text-align: center;
+  padding-top: var(--spacing-xs);
+  padding-bottom: var(--spacing-xs);
+}
+
+.asset-file-name {
+  font-size: var(--font-base);
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.asset-viewer-pagination {
+  margin-top: var(--spacing-xl);
+}
+
+/* Loading and error states */
+.asset-viewer-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+}
+
+.asset-viewer-error {
+  /* Handled by antd Alert component */
+}
+
+.asset-viewer-empty {
+  /* Handled by antd Empty component */
+} 

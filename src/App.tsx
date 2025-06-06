@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Layout, Typography, Space } from 'antd'
+import { Layout, Typography, Space, Button } from 'antd'
 import { AssetCollectionList } from './library/asset-collection-list'
 import { AssetViewer } from './library/asset-viewer'
 import { ThemeToggle } from './library/theme-toggle'
@@ -33,29 +33,28 @@ function App() {
         <div className="app-header-content">
           <Space align="center" size="large">
             <Title level={2} className="app-title">
-              Kenney Asset Viewer
+              kenney.nl Asset Viewer
             </Title>
           </Space>
-          <ThemeToggle />
+          <Space align="center" size="middle">
+            <Button
+              type="primary"
+              href="https://kenney.nl"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+            >
+              Visit Kenney.nl
+            </Button>
+            <ThemeToggle />
+          </Space>
         </div>
       </Header>
 
       <Content className="app-content">
         <div className="content-container">
           {viewState === 'collections' ? (
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
-              <div className="welcome-section">
-                <Title level={3}>Browse Asset Collections</Title>
-                <Text type="secondary">
-                  Explore thousands of game assets from Kenney's comprehensive
-                  collection. Click on any collection to view and search
-                  individual assets.
-                </Text>
-              </div>
-              <AssetCollectionList
-                onCollectionSelect={handleCollectionSelect}
-              />
-            </Space>
+            <AssetCollectionList onCollectionSelect={handleCollectionSelect} />
           ) : (
             selectedCollection && (
               <AssetViewer
@@ -68,12 +67,35 @@ function App() {
       </Content>
 
       <Footer className="app-footer">
-        <Text type="secondary">
-          Kenney Asset Viewer © 2025 • Assets by{' '}
-          <a href="https://kenney.nl" target="_blank" rel="noopener noreferrer">
-            Kenney
-          </a>
-        </Text>
+        <Space
+          direction="vertical"
+          size="small"
+          style={{ textAlign: 'center', width: '100%' }}
+        >
+          <Text type="secondary">
+            Kenney Asset Viewer © 2025 • Browse thousands of free game assets
+          </Text>
+          <Text type="secondary">
+            All assets provided by{' '}
+            <a
+              href="https://kenney.nl"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontWeight: 'bold' }}
+            >
+              Kenney.nl
+            </a>{' '}
+            • Support the creator and get exclusive content at{' '}
+            <a
+              href="https://kenney.nl"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontWeight: 'bold' }}
+            >
+              kenney.nl
+            </a>
+          </Text>
+        </Space>
       </Footer>
     </Layout>
   )

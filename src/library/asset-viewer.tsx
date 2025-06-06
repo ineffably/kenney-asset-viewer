@@ -16,13 +16,7 @@ import {
   Pagination,
   Select,
 } from 'antd'
-import {
-  ArrowLeftOutlined,
-  SearchOutlined,
-  FileImageOutlined,
-  SoundOutlined,
-  FileOutlined,
-} from '@ant-design/icons'
+import { ArrowLeftOutlined, SearchOutlined } from '@ant-design/icons'
 import { AssetLoader, AssetCollection, AssetFile } from './asset-loader'
 import { UniversalMediaModal } from './universal-media-modal'
 import {
@@ -157,8 +151,8 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#8c8c8c',
-          border: '1px solid #d9d9d9',
+          backgroundColor: 'var(--bg-primary)',
+          border: '1px solid var(--border-color)',
           borderRadius: '4px',
           cursor: canPreview ? 'pointer' : 'default',
           position: 'relative',
@@ -178,7 +172,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
             : undefined
         }
       >
-        <div style={{ fontSize: '48px', opacity: 0.7 }}>
+        <div style={{ fontSize: '60px', opacity: 0.7 }}>
           {getPreviewIcon(mediaInfo)}
         </div>
         {canPreview && (
@@ -189,7 +183,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
               right: '4px',
               backgroundColor: 'rgba(0,0,0,0.6)',
               color: 'white',
-              fontSize: '10px',
+              fontSize: '13px',
               padding: '2px 4px',
               borderRadius: '2px',
             }}
@@ -378,7 +372,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
                 >
                   <Text
                     style={{
-                      fontSize: '12px',
+                      fontSize: '15px',
                       wordBreak: 'break-word',
                       display: '-webkit-box',
                       WebkitLineClamp: 2,

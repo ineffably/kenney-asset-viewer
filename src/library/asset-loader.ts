@@ -45,7 +45,9 @@ export class AssetLoader {
     try {
       const response = await fetch('/generated/simple-index.json')
       const fetchTime = Date.now() - startTime
-      console.log(`[LOADER] 🌐 Fetch completed in ${fetchTime}ms, status: ${response.status}`)
+      console.log(
+        `[LOADER] 🌐 Fetch completed in ${fetchTime}ms, status: ${response.status}`
+      )
 
       if (!response.ok) {
         throw new Error(`Failed to load asset index: ${response.statusText}`)
@@ -56,13 +58,18 @@ export class AssetLoader {
       const parseTime = Date.now() - parseStart
       const totalTime = Date.now() - startTime
 
-      console.log(`[LOADER] ✅ Asset index loaded: ${this.assetIndex.totalFiles} files, ${this.assetIndex.totalFolders} folders`)
+      console.log(
+        `[LOADER] ✅ Asset index loaded: ${this.assetIndex.totalFiles} files, ${this.assetIndex.totalFolders} folders`
+      )
       console.log(`[LOADER] ⏱️  Parse: ${parseTime}ms, Total: ${totalTime}ms`)
 
       return this.assetIndex!
     } catch (error) {
       const totalTime = Date.now() - startTime
-      console.error(`[LOADER] ❌ Error loading asset index after ${totalTime}ms:`, error)
+      console.error(
+        `[LOADER] ❌ Error loading asset index after ${totalTime}ms:`,
+        error
+      )
       throw error
     }
   }
@@ -79,7 +86,9 @@ export class AssetLoader {
     try {
       const response = await fetch(`/generated/${jsonFile}`)
       const fetchTime = Date.now() - startTime
-      console.log(`[LOADER] 🌐 Collection fetch completed in ${fetchTime}ms, status: ${response.status}`)
+      console.log(
+        `[LOADER] 🌐 Collection fetch completed in ${fetchTime}ms, status: ${response.status}`
+      )
 
       if (!response.ok) {
         throw new Error(
@@ -92,14 +101,19 @@ export class AssetLoader {
       const parseTime = Date.now() - parseStart
       const totalTime = Date.now() - startTime
 
-      console.log(`[LOADER] ✅ Collection loaded: ${collection.name} (${collection.files.length} files)`)
+      console.log(
+        `[LOADER] ✅ Collection loaded: ${collection.name} (${collection.files.length} files)`
+      )
       console.log(`[LOADER] ⏱️  Parse: ${parseTime}ms, Total: ${totalTime}ms`)
 
       this.loadedCollections.set(jsonFile, collection)
       return collection
     } catch (error) {
       const totalTime = Date.now() - startTime
-      console.error(`[LOADER] ❌ Error loading collection ${jsonFile} after ${totalTime}ms:`, error)
+      console.error(
+        `[LOADER] ❌ Error loading collection ${jsonFile} after ${totalTime}ms:`,
+        error
+      )
       throw error
     }
   }

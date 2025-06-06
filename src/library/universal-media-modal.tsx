@@ -65,7 +65,7 @@ const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
         justifyContent: 'center',
         alignItems: 'center',
         height: '70vh',
-        backgroundColor: '#8c8c8c',
+        backgroundColor: 'var(--bg-primary)',
         borderRadius: '8px',
         position: 'relative',
         overflow: 'hidden',
@@ -105,7 +105,7 @@ const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
             backgroundColor: 'transparent',
             border: 'none',
             cursor: 'pointer',
-            fontSize: '12px',
+            fontSize: '15px',
           }}
         >
           {isActualSize ? 'Fit' : 'Actual'}
@@ -117,12 +117,12 @@ const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
             backgroundColor: 'transparent',
             border: 'none',
             cursor: 'pointer',
-            fontSize: '12px',
+            fontSize: '15px',
           }}
         >
           Reset
         </button>
-        <span style={{ color: 'white', fontSize: '12px' }}>{zoom}%</span>
+        <span style={{ color: 'white', fontSize: '15px' }}>{zoom}%</span>
       </div>
     </div>
   )
@@ -144,7 +144,7 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
       style={{
         width: '100%',
         height: '70vh',
-        backgroundColor: '#8c8c8c',
+        backgroundColor: 'var(--bg-primary)',
         borderRadius: '8px',
         overflow: 'hidden',
         position: 'relative',
@@ -158,7 +158,7 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
             left: '50%',
             transform: 'translate(-50%, -50%)',
             color: 'white',
-            fontSize: '16px',
+            fontSize: '20px',
             zIndex: 1,
           }}
         >
@@ -173,13 +173,13 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
             left: '50%',
             transform: 'translate(-50%, -50%)',
             color: 'white',
-            fontSize: '16px',
+            fontSize: '20px',
             textAlign: 'center',
             zIndex: 1,
           }}
         >
           <div>⚠️ Error loading 3D model</div>
-          <div style={{ fontSize: '12px', marginTop: '8px' }}>
+          <div style={{ fontSize: '15px', marginTop: '8px' }}>
             Check console for details
           </div>
         </div>
@@ -218,13 +218,13 @@ const AudioViewer: React.FC<{ src: string }> = ({ src }) => {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '50vh',
-        backgroundColor: '#f5f5f5',
+        backgroundColor: 'var(--bg-primary)',
         borderRadius: '8px',
         flexDirection: 'column',
         gap: '16px',
       }}
     >
-      <div style={{ fontSize: '48px' }}>🎵</div>
+      <div style={{ fontSize: '60px' }}>🎵</div>
       <audio controls style={{ width: '100%', maxWidth: '400px' }}>
         <source src={src} />
         Your browser does not support the audio element.
@@ -264,16 +264,16 @@ const UnknownViewer: React.FC<{ fileName: string; extension: string }> = ({
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '50vh',
-        backgroundColor: '#f5f5f5',
+        backgroundColor: 'var(--bg-primary)',
         borderRadius: '8px',
         flexDirection: 'column',
         gap: '16px',
       }}
     >
-      <div style={{ fontSize: '48px' }}>📄</div>
+      <div style={{ fontSize: '60px' }}>📄</div>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '16px', fontWeight: 'bold' }}>{fileName}</div>
-        <div style={{ fontSize: '14px', color: '#666' }}>
+        <div style={{ fontSize: '20px', fontWeight: 'bold' }}>{fileName}</div>
+        <div style={{ fontSize: '18px', color: 'var(--text-secondary)' }}>
           {extension.toUpperCase()} file - Preview not available
         </div>
       </div>
@@ -368,14 +368,14 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             padding: '16px 24px',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid var(--border-color)',
           }}
         >
           <div>
-            <div style={{ fontWeight: 'bold', fontSize: '16px' }}>
+            <div style={{ fontWeight: 'bold', fontSize: '20px' }}>
               {mediaName}
             </div>
-            <div style={{ fontSize: '14px', color: '#666' }}>
+            <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
               {getMediaTypeLabel()} • {mediaPath}
             </div>
           </div>
@@ -385,15 +385,19 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               disabled={currentIndex === 0}
               style={{
                 padding: '8px 16px',
-                border: '1px solid #d9d9d9',
+                border: '1px solid var(--border-color)',
                 borderRadius: '6px',
-                backgroundColor: currentIndex === 0 ? '#f5f5f5' : 'white',
+                backgroundColor:
+                  currentIndex === 0
+                    ? 'var(--bg-primary)'
+                    : 'var(--bg-secondary)',
                 cursor: currentIndex === 0 ? 'not-allowed' : 'pointer',
+                color: 'var(--text-primary)',
               }}
             >
               ← Previous
             </button>
-            <span style={{ fontSize: '14px', color: '#666' }}>
+            <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
               {currentIndex + 1} of {totalCount}
             </span>
             <button
@@ -401,12 +405,15 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               disabled={currentIndex === totalCount - 1}
               style={{
                 padding: '8px 16px',
-                border: '1px solid #d9d9d9',
+                border: '1px solid var(--border-color)',
                 borderRadius: '6px',
                 backgroundColor:
-                  currentIndex === totalCount - 1 ? '#f5f5f5' : 'white',
+                  currentIndex === totalCount - 1
+                    ? 'var(--bg-primary)'
+                    : 'var(--bg-secondary)',
                 cursor:
                   currentIndex === totalCount - 1 ? 'not-allowed' : 'pointer',
+                color: 'var(--text-primary)',
               }}
             >
               Next →
@@ -422,7 +429,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             marginTop: '16px',
             textAlign: 'center',
             fontSize: '12px',
-            color: '#999',
+            color: 'var(--text-secondary)',
           }}
         >
           Use arrow keys to navigate • Press ESC to close

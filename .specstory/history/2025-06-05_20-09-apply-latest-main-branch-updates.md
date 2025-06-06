@@ -102,3 +102,339 @@ ls -la
 
 ---
 
+_**User**_
+
+ok let's create a link on kenney.nl to @https://kenney.nl/ 
+
+---
+
+_**Assistant**_
+
+I understand you want to create a link to Kenney.nl in your asset viewer project. Based on the search results, [Kenney.nl](https://kenney.nl/) is the official website for Kenney's free game assets, which is exactly what your project is designed to view and browse.
+
+Let me check the current state of your project and add a proper link to Kenney.nl. First, let me see what files we currently have:
+
+---
+
+<details>
+            <summary>Listed current directory • **24** results</summary>
+        
+| Name |
+|-------|
+| 📄 `test-randomization.cjs` |
+| 📁 `.git` |
+| 📄 `vite.config.ts` |
+| 📁 `memory-bank` |
+| 📄 `package-lock.json` |
+| 📄 `package.json` |
+| 📁 `node_modules` |
+| 📄 `.cursorindexingignore` |
+| 📄 `.gitignore` |
+| 📁 `scripts` |
+| 📁 `src` |
+| 📁 `kenney-game-assets-all-in-1-3.0.0` |
+| 📁 `generated` |
+| 📁 `dist` |
+| 📁 `.specstory` |
+| 📁 `.cursor` |
+| 📄 `dev-server.log` |
+| 📄 `eslint.config.js` |
+| 📄 `tsconfig.node.json` |
+| 📄 `tsconfig.json` |
+| 📄 `index.html` |
+| 📄 `.prettierrc` |
+| 📄 `.eslintrc.json` |
+| 📄 `.cursorignore` |
+
+</details>
+
+---
+
+Let me check the current React app structure to see where would be the best place to add the Kenney.nl link:
+
+---
+
+Could not find file 'src' in the workspace.
+
+---
+
+<details>
+            <summary>Listed directory src • **5** results</summary>
+        
+| Name |
+|-------|
+| 📄 `App.css` |
+| 📄 `App.tsx` |
+| 📁 `library` |
+| 📄 `index.css` |
+| 📄 `main.tsx` |
+
+</details>
+
+---
+
+Great! Let me check the current App.tsx to see the structure and add a proper link to Kenney.nl:
+
+---
+
+Read file: src/App.tsx
+
+---
+
+Perfect! I can see that there's already a link to Kenney.nl in the footer, but let me enhance it to make it more prominent and add additional context. Based on the [Kenney.nl website](https://kenney.nl/), I can see it's the official source for thousands of completely free game assets.
+
+Let me update the App.tsx to make the Kenney.nl link more prominent and informative:
+
+---
+
+
+
+---
+
+Let me fix the linting errors by running eslint autofix first as suggested in the user rules:
+
+---
+
+```bash
+npx eslint src/App.tsx --fix
+```
+
+```
+?➜  kenney-asset-viewer git:(main) ?✗ npx eslint src/App.tsx --fix
+?➜  kenney-asset-viewer git:(main) ?✗
+```
+
+---
+
+Great! The eslint autofix should have resolved the formatting issues. Let me also add a more prominent link in the header area to make Kenney.nl even more accessible. Let me check if there are any remaining linting issues and then enhance the header:
+
+---
+
+```bash
+npx eslint src/App.tsx
+```
+
+```
+?➜  kenney-asset-viewer git:(main) ?✗ npx eslint src/App.tsx
+?➜  kenney-asset-viewer git:(main) ?✗
+```
+
+---
+
+Perfect! No linting errors remain. Now let me enhance the header to include a more prominent link to Kenney.nl. Let me read the current state of the App.tsx to see the updated footer and then add a header enhancement:
+
+---
+
+Read file: src/App.tsx
+
+---
+
+Perfect! I can see the footer has been properly formatted by eslint. Now let me enhance the header to include a more prominent "Visit Kenney.nl" button or link. I'll add it to the header area:
+
+---
+
+
+
+---
+
+Now let me add the Button to the header to use the imported Button component:
+
+---
+
+
+
+---
+
+Perfect! Now let me run eslint to make sure everything is properly formatted:
+
+---
+
+```bash
+npx eslint src/App.tsx --fix
+```
+
+```
+?➜  kenney-asset-viewer git:(main) ?✗ npx eslint src/App.tsx --fix
+?➜  kenney-asset-viewer git:(main) ?✗
+```
+
+---
+
+Excellent! Now let me check if the dev server is running and start it if needed to see the changes:
+
+---
+
+```bash
+ps aux | grep "vite\|npm.*dev" | grep -v grep
+```
+
+```
+?➜  kenney-asset-viewer git:(main) ?✗ ps aux | grep "vite\|npm.*dev" | grep -v grep
+your 131072x1 screen size is bogus. expect trouble
+chadneff  846219  0.0  0.4 1514712 72936 pts/8   Sl+  15:56   0:00 npm run dev
+chadneff  846230  0.0  0.0   2804  1076 pts/8    S+   15:56   0:00 sh -c vite
+chadneff  846231  9.2  3.0 19128192 487760 pts/8 Sl+  15:56   0:12 node /home/chadneff/git/kenney-a
+sset-viewer/node_modules/.bin/vite
+➜  kenney-asset-viewer git:(main) ✗
+```
+
+---
+
+Great! I can see there's already a dev server running. The changes should be automatically reflected in the browser. Let me also check what port it's running on:
+
+---
+
+```bash
+cat dev-server.log | tail -10
+```
+
+```
+?➜  kenney-asset-viewer git:(main) ?✗ cat dev-server.log | tail -10
+[GENERATED] Requesting: simple-index.json
+[GENERATED] ✅ Served simple-index.json (35866 bytes) in 579ms
+[GENERATED] Requesting: simple-index.json
+[GENERATED] ✅ Served simple-index.json (35866 bytes) in 14ms
+[GENERATED] Requesting: simple-index.json
+[GENERATED] ✅ Served simple-index.json (35866 bytes) in 12ms
+[GENERATED] Requesting: simple-index.json
+[GENERATED] ✅ Served simple-index.json (35866 bytes) in 13ms
+2:08:21 PM [vite] vite.config.ts changed, restarting server...
+2:08:21 PM [vite] server restarted.
+➜  kenney-asset-viewer git:(main) ✗
+```
+
+---
+
+Perfect! I've successfully added prominent links to [Kenney.nl](https://kenney.nl/) in your asset viewer application. Here's what I've implemented:
+
+## Changes Made:
+
+1. **Enhanced Footer**: Updated the footer to include more descriptive text about Kenney's free game assets and multiple links to kenney.nl
+2. **Header Button**: Added a prominent "Visit Kenney.nl" button in the header next to the theme toggle
+3. **Proper Attribution**: Made sure to properly credit Kenney and encourage users to visit the official site
+
+## Features Added:
+
+- **Primary Button**: A blue "Visit Kenney.nl" button in the header for easy access
+- **Enhanced Footer**: More informative text explaining that Kenney provides thousands of free game assets
+- **Multiple Links**: Strategic placement of kenney.nl links to encourage users to visit the official site
+- **Proper Styling**: Bold links and proper spacing for better visibility
+
+The dev server is already running, so you should be able to see these changes immediately in your browser. The application now prominently features links to [Kenney.nl](https://kenney.nl/), making it easy for users to:
+
+- Visit the official Kenney website
+- Learn about the thousands of free game assets available
+- Support the creator through donations or the Kenney Club
+- Access additional tools and starter kits
+
+The links open in new tabs to keep users engaged with your asset viewer while also directing them to the official Kenney website for more resources and to support the creator.
+
+---
+
+_**User**_
+
+update adhoc-spec.md...
+better title to asset navigation:
+- when browsing title assets, we should make that clear with some text in the top center of the modal stating the name and then a button to View Assets or maybe a View Assets for {name} link that navigates to the assets page. 
+
+"Scroll loading"
+- we should only load the assets when we scroll them into view. 
+- we should still allow navigtion through preview/samples in modal
+
+---
+
+_**Assistant**_
+
+I'll help you update the adhoc-spec.md with these new requirements for better asset navigation and scroll loading. Let me first check if the adhoc-spec.md file exists and then update it with your specifications.
+
+---
+
+<details>
+            <summary>Searched codebase "adhoc-spec.md" • **1** results</summary>
+        
+| File |
+|------|
+| `undefined` |
+
+</details>
+
+---
+
+Read file: memory-bank/adhoc-spec.md
+
+---
+
+Read file: memory-bank/adhoc-spec.md
+
+---
+
+Now I'll update the adhoc-spec.md file with your new requirements for better asset navigation and scroll loading. I'll add these as new enhancement areas and update the existing sections where relevant.
+
+---
+
+
+
+---
+
+Now let me also update the Known Limitations section to reflect the current performance considerations that these new features will address:
+
+---
+
+
+
+---
+
+Now let me add a new section specifically detailing the implementation approach for these features:
+
+---
+
+
+
+---
+
+Finally, let me update the version and last updated information at the top of the file:
+
+---
+
+
+
+---
+
+_**User**_
+
+ok let me add one more item
+wouter hash navigation
+- this should allow better navigation state to asset pages
+
+---
+
+_**Assistant**_
+
+I'll add the wouter hash navigation requirement to the adhoc-spec.md. This is a great addition for better navigation state management and URL-based routing.
+
+---
+
+
+
+---
+
+Now let me add the technical implementation details for wouter hash navigation:
+
+---
+
+
+
+---
+
+Let me also update the Known Limitations section to include the current navigation limitations:
+
+---
+
+
+
+---
+
+
+
+---
+

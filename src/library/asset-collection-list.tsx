@@ -11,9 +11,16 @@ import {
   Col,
   Spin,
   Alert,
+  Carousel,
 } from 'antd'
 import { SearchOutlined, FolderOutlined } from '@ant-design/icons'
 import { AssetLoader, AssetIndex } from './asset-loader'
+import {
+  findPreviewImages,
+  getPreviewImageUrl,
+  PreviewImage,
+} from './preview-image-finder'
+import { UniversalMediaModal } from './universal-media-modal'
 
 const { Title, Text } = Typography
 const { Search } = Input
@@ -34,6 +41,14 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('')
+  const [previewImages, setPreviewImages] = useState<
+    Map<string, PreviewImage[]>
+  >(new Map())
+  const [previewModalOpen, setPreviewModalOpen] = useState(false)
+  const [selectedPreviewImage, setSelectedPreviewImage] =
+    useState<PreviewImage | null>(null)
+  const [allPreviewImages, setAllPreviewImages] = useState<PreviewImage[]>([])
+  const [currentPreviewIndex, setCurrentPreviewIndex] = useState(0)
 
   const assetLoader = AssetLoader.getInstance()
 
@@ -55,14 +70,19 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
       setLoading(true)
       const index = await assetLoader.loadAssetIndex()
       const loadTime = Date.now() - startTime
-      console.log(`[COLLECTION-LIST] ✅ Index loaded in ${loadTime}ms: ${index.totalFolders} folders, ${index.totalFiles} files`)
-      
+      console.log(
+        `[COLLECTION-LIST] ✅ Index loaded in ${loadTime}ms: ${index.totalFolders} folders, ${index.totalFiles} files`
+      )
+
       setAssetIndex(index)
       setFilteredCollections(index.folders)
       setError(null)
     } catch (err) {
       const loadTime = Date.now() - startTime
-      console.error(`[COLLECTION-LIST] ❌ Failed to load index after ${loadTime}ms:`, err)
+      console.error(
+        `[COLLECTION-LIST] ❌ Failed to load index after ${loadTime}ms:`,
+        err
+      )
       setError(err instanceof Error ? err.message : 'Failed to load assets')
     } finally {
       setLoading(false)
@@ -91,6 +111,61 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
   const handleCategoryChange = (value: string) => {
     setSelectedCategory(value)
+  }
+
+  const loadPreviewImagesForCollection = async (jsonFile: string) => {
+    if (previewImages.has(jsonFile)) {
+      return previewImages.get(jsonFile)!
+    }
+
+    try {
+      const collection = await assetLoader.loadAssetCollection(jsonFile)
+      const previews = findPreviewImages(collection.files)
+      setPreviewImages((prev) => new Map(prev).set(jsonFile, previews))
+      return previews
+    } catch (error) {
+      console.error(
+        'Failed to load preview images for collection:',
+        jsonFile,
+        error
+      )
+      return []
+    }
+  }
+
+  const handlePreviewImageClick = (
+    e: React.MouseEvent,
+    previewImage: PreviewImage
+  ) => {
+    e.stopPropagation() // Prevent card click
+
+    // Collect all preview images from all visible collections
+    const allPreviews: PreviewImage[] = []
+    for (const [, previews] of previewImages) {
+      allPreviews.push(...previews)
+    }
+
+    setAllPreviewImages(allPreviews)
+    setSelectedPreviewImage(previewImage)
+    setCurrentPreviewIndex(
+      allPreviews.findIndex((p) => p.path === previewImage.path)
+    )
+    setPreviewModalOpen(true)
+  }
+
+  const handlePreviewModalClose = () => {
+    setPreviewModalOpen(false)
+    setSelectedPreviewImage(null)
+  }
+
+  const handlePreviewNavigation = (direction: 'prev' | 'next') => {
+    const newIndex =
+      direction === 'prev'
+        ? Math.max(0, currentPreviewIndex - 1)
+        : Math.min(allPreviewImages.length - 1, currentPreviewIndex + 1)
+
+    setCurrentPreviewIndex(newIndex)
+    setSelectedPreviewImage(allPreviewImages[newIndex])
   }
 
   const getCategoryColor = (category: string) => {
@@ -138,6 +213,225 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
   if (!assetIndex) {
     return <div>No asset data available</div>
+  }
+
+  // Component to render preview images in card body with carousel
+  const PreviewImageBody: React.FC<{
+    collection: AssetIndex['folders'][0]
+  }> = ({ collection }) => {
+    const [previews, setPreviews] = useState<PreviewImage[]>([])
+    const [loaded, setLoaded] = useState(false)
+    const [autoplayEnabled, setAutoplayEnabled] = useState(false)
+
+    useEffect(() => {
+      const loadPreviews = async () => {
+        const previewsForCollection = await loadPreviewImagesForCollection(
+          collection.jsonFile
+        )
+        setPreviews(previewsForCollection)
+        setLoaded(true)
+
+        // Enable autoplay with random delay to prevent synchronized rotation
+        if (previewsForCollection.length > 1) {
+          const randomDelay = Math.random() * 2000 // 0-2 seconds random delay
+          window.setTimeout(() => {
+            setAutoplayEnabled(true)
+          }, randomDelay)
+        }
+      }
+      loadPreviews()
+    }, [collection.jsonFile])
+
+    if (!loaded || previews.length === 0) {
+      return (
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            backgroundColor: 'var(--bg-primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--text-secondary)',
+            fontSize: '15px',
+          }}
+        >
+          No preview available
+        </div>
+      )
+    }
+
+    // If only one image, show it directly
+    if (previews.length === 1) {
+      const primaryPreview = previews[0]
+      return (
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            cursor: 'pointer',
+            overflow: 'hidden',
+          }}
+          onClick={(e) => handlePreviewImageClick(e, primaryPreview)}
+          title={`Click to preview: ${primaryPreview.name}`}
+        >
+          <img
+            src={getPreviewImageUrl(primaryPreview.path)}
+            alt={primaryPreview.name}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        </div>
+      )
+    }
+
+    // Multiple images - use carousel
+    return (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          position: 'relative',
+        }}
+      >
+        <Carousel
+          autoplay={autoplayEnabled}
+          autoplaySpeed={3000 + Math.random() * 2000} // Randomize between 3-5 seconds
+          dots={true}
+          dotPosition="bottom"
+          style={{ height: '100%' }}
+        >
+          {previews.map((preview) => (
+            <div key={preview.path}>
+              <div
+                style={{
+                  width: '100%',
+                  height: '200px',
+                  cursor: 'pointer',
+                  overflow: 'hidden',
+                  position: 'relative',
+                }}
+                onClick={(e) => handlePreviewImageClick(e, preview)}
+                title={`Click to preview: ${preview.name}`}
+              >
+                <img
+                  src={getPreviewImageUrl(preview.path)}
+                  alt={preview.name}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
+                {/* Image type indicator */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '8px',
+                    left: '8px',
+                    backgroundColor: 'rgba(0,0,0,0.7)',
+                    color: 'white',
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  {preview.type}
+                </div>
+              </div>
+            </div>
+          ))}
+        </Carousel>
+        {/* Image count indicator */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '8px',
+            right: '8px',
+            backgroundColor: 'rgba(0,0,0,0.7)',
+            color: 'white',
+            fontSize: '13px',
+            padding: '2px 6px',
+            borderRadius: '4px',
+          }}
+        >
+          {previews.length} images
+        </div>
+      </div>
+    )
+  }
+
+  // Component to render preview images on cards
+  const PreviewImageThumbnail: React.FC<{
+    collection: AssetIndex['folders'][0]
+  }> = ({ collection }) => {
+    const [previews, setPreviews] = useState<PreviewImage[]>([])
+    const [loaded, setLoaded] = useState(false)
+
+    useEffect(() => {
+      const loadPreviews = async () => {
+        const previewsForCollection = await loadPreviewImagesForCollection(
+          collection.jsonFile
+        )
+        setPreviews(previewsForCollection)
+        setLoaded(true)
+      }
+      loadPreviews()
+    }, [collection.jsonFile])
+
+    if (!loaded || previews.length === 0) {
+      return null
+    }
+
+    const primaryPreview = previews[0]
+
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          top: '8px',
+          right: '8px',
+          width: '32px',
+          height: '32px',
+          cursor: 'pointer',
+          borderRadius: '4px',
+          overflow: 'hidden',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+        }}
+        onClick={(e) => handlePreviewImageClick(e, primaryPreview)}
+        title={`Preview: ${primaryPreview.name}`}
+      >
+        <img
+          src={getPreviewImageUrl(primaryPreview.path)}
+          alt={primaryPreview.name}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+        />
+        {previews.length > 1 && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '2px',
+              right: '2px',
+              background: 'rgba(0,0,0,0.7)',
+              color: 'white',
+              fontSize: '10px',
+              padding: '1px 3px',
+              borderRadius: '2px',
+            }}
+          >
+            +{previews.length - 1}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -188,10 +482,10 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
           gutter: 16,
           xs: 1,
           sm: 2,
-          md: 3,
-          lg: 4,
+          md: 2,
+          lg: 3,
           xl: 4,
-          xxl: 6,
+          xxl: 5,
         }}
         dataSource={filteredCollections}
         renderItem={(collection) => (
@@ -202,30 +496,42 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
               onClick={() =>
                 onCollectionSelect(collection.jsonFile, collection.name)
               }
-              style={{ height: '120px' }}
+              style={{ height: '280px', position: 'relative' }}
+              bodyStyle={{ padding: 0, height: '100%' }}
             >
+              <PreviewImageThumbnail collection={collection} />
+
+              {/* Preview Image Background - Made taller for carousel */}
+              <div style={{ height: '200px', position: 'relative' }}>
+                <PreviewImageBody collection={collection} />
+              </div>
+
+              {/* Clean Metadata Section */}
               <div
                 style={{
+                  padding: '12px',
+                  height: '80px',
                   display: 'flex',
                   flexDirection: 'column',
-                  height: '100%',
+                  justifyContent: 'space-between',
+                  backgroundColor: 'var(--bg-secondary)',
                 }}
               >
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    marginBottom: '8px',
+                    marginBottom: '4px',
                   }}
                 >
                   <FolderOutlined
-                    style={{ marginRight: '8px', fontSize: '16px' }}
+                    style={{ marginRight: '8px', fontSize: '18px' }}
                   />
                   <Title
                     level={5}
                     style={{
                       margin: 0,
-                      fontSize: '14px',
+                      fontSize: '16px',
                       lineHeight: '1.2',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -237,25 +543,39 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
                     {collection.name}
                   </Title>
                 </div>
-                <div style={{ marginTop: 'auto' }}>
-                  <Space
-                    direction="vertical"
-                    size="small"
-                    style={{ width: '100%' }}
-                  >
-                    <Tag color={getCategoryColor(collection.category)}>
-                      {collection.category}
-                    </Tag>
-                    <Text type="secondary" style={{ fontSize: '12px' }}>
-                      {collection.fileCount.toLocaleString()} files
-                    </Text>
-                  </Space>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Tag color={getCategoryColor(collection.category)}>
+                    {collection.category}
+                  </Tag>
+                  <Text type="secondary" style={{ fontSize: '14px' }}>
+                    {collection.fileCount.toLocaleString()} files
+                  </Text>
                 </div>
               </div>
             </Card>
           </List.Item>
         )}
       />
+
+      {selectedPreviewImage && (
+        <UniversalMediaModal
+          open={previewModalOpen}
+          onClose={handlePreviewModalClose}
+          mediaUrl={getPreviewImageUrl(selectedPreviewImage.path)}
+          mediaName={selectedPreviewImage.name}
+          mediaPath={selectedPreviewImage.path}
+          currentIndex={currentPreviewIndex}
+          totalCount={allPreviewImages.length}
+          onPrevious={() => handlePreviewNavigation('prev')}
+          onNext={() => handlePreviewNavigation('next')}
+        />
+      )}
     </div>
   )
 }
