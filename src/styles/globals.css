@@ -1,11 +1,16 @@
 /* Global Styles - Kenney Asset Viewer */
 
-* {
+/* CSS Reset and Base Styles */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 :root {
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  transition: 
+    background-color var(--duration-normal) var(--ease-in-out), 
+    color var(--duration-normal) var(--ease-in-out);
 }
 
 body {
@@ -13,60 +18,55 @@ body {
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
     'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-size: var(--font-base);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  transition: 
+    background-color var(--duration-normal) var(--ease-in-out), 
+    color var(--duration-normal) var(--ease-in-out);
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* Ensure antd components work properly */
+/* Framework Integration */
 .ant-layout {
   background: transparent !important;
 }
 
-/* Dark mode styles for scrollbars */
-:root.dark ::-webkit-scrollbar {
+/* Custom Scrollbars */
+::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
 }
 
 :root.dark ::-webkit-scrollbar-track {
-  background: #1f1f1f;
+  background: var(--bg-secondary);
 }
 
 :root.dark ::-webkit-scrollbar-thumb {
-  background: #404040;
-  border-radius: var(--radius-sm);
+  background: var(--bg-neutral);
 }
 
 :root.dark ::-webkit-scrollbar-thumb:hover {
   background: #505050;
-}
-
-/* Common utility classes */
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.flex-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.text-center {
-  text-align: center;
-}
-
-.full-width {
-  width: 100%;
-}
-
-.full-height {
-  height: 100%;
 } 

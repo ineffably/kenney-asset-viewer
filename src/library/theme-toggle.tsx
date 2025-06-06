@@ -1,4 +1,3 @@
-import React from 'react'
 import { Button, Dropdown, Space } from 'antd'
 import { SunOutlined, MoonOutlined, DesktopOutlined } from '@ant-design/icons'
 import { useTheme } from './theme-context'

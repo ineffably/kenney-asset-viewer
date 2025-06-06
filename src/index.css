@@ -1,6 +1,11 @@
-/* Import CSS Architecture */
+/* CSS Architecture - Kenney Asset Viewer */
+
+/* Core Styles - Critical Path */
 @import './styles/variables.css';
 @import './styles/globals.css';
+@import './styles/utilities.css';
+
+/* Component Styles - Defer Loading */
 @import './styles/components/asset-collection-list.css';
 @import './styles/components/asset-viewer.css';
 @import './styles/components/universal-media-modal.css';

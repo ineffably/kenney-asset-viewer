@@ -1,65 +1,92 @@
 /* Universal Media Modal Component Styles */
 
-.media-modal {
-  /* Modal styles handled by antd Modal component */
-}
-
 .media-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-lg) var(--spacing-xl);
+  padding: var(--spacing-4) var(--spacing-6);
   border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
 }
 
 .media-modal-title-section {
-  /* Title section styles */
+  flex: 1;
+  min-width: 0;
 }
 
 .media-modal-title {
-  font-weight: bold;
+  font-weight: 600;
   font-size: var(--font-xl);
+  margin: 0;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .media-modal-subtitle {
   font-size: var(--font-lg);
   color: var(--text-secondary);
+  margin: var(--spacing-1) 0 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .media-modal-navigation {
   display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-4);
+  flex-shrink: 0;
 }
 
 .media-modal-nav-button {
-  padding: var(--spacing-sm) var(--spacing-lg);
+  padding: var(--spacing-2) var(--spacing-4);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background-color: var(--bg-secondary);
   cursor: pointer;
   color: var(--text-primary);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  transition: 
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.media-modal-nav-button:hover:not(:disabled) {
+  background-color: var(--bg-primary);
+  border-color: var(--accent-color);
+  box-shadow: var(--shadow-sm);
 }
 
 .media-modal-nav-button:disabled {
   background-color: var(--bg-primary);
   cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .media-modal-counter {
-  font-size: var(--font-lg);
+  font-size: var(--font-base);
   color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .media-modal-body {
-  padding: var(--spacing-xl);
+  padding: var(--spacing-6);
+  background-color: var(--bg-primary);
 }
 
 .media-modal-footer {
-  margin-top: var(--spacing-lg);
+  margin-top: var(--spacing-4);
   text-align: center;
   font-size: var(--font-base);
   color: var(--text-secondary);
+  padding: var(--spacing-3);
+  border-top: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
 }
 
 /* Image Viewer Styles */
@@ -68,7 +95,7 @@
   justify-content: center;
   align-items: center;
   height: 70vh;
-  background-color: var(--bg-primary);
+  background-color: var(--bg-neutral);
   border-radius: var(--radius-lg);
   position: relative;
   overflow: hidden;
@@ -81,18 +108,19 @@
   height: 70vh;
   object-fit: contain;
   transform-origin: center center;
-  transition: transform var(--transition-fast);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .image-viewer-controls {
   position: absolute;
-  top: var(--spacing-lg);
-  right: var(--spacing-lg);
+  top: var(--spacing-4);
+  right: var(--spacing-4);
   display: flex;
-  gap: var(--spacing-sm);
-  background-color: rgba(0,0,0,0.7);
+  gap: var(--spacing-2);
+  background-color: rgba(0, 0, 0, 0.8);
   border-radius: var(--radius-sm);
-  padding: var(--spacing-sm);
+  padding: var(--spacing-2);
+  backdrop-filter: blur(4px);
 }
 
 .image-viewer-control-button {
@@ -101,18 +129,29 @@
   border: none;
   cursor: pointer;
   font-size: var(--font-base);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.image-viewer-control-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .image-viewer-zoom-display {
   color: white;
   font-size: var(--font-base);
+  font-weight: 500;
+  padding: var(--spacing-1) var(--spacing-2);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
 }
 
 /* 3D Model Viewer Styles */
 .model-viewer-container {
   width: 100%;
   height: 70vh;
-  background-color: var(--bg-primary);
+  background-color: var(--bg-neutral);
   border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
@@ -123,8 +162,9 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: white;
+  color: var(--text-primary);
   font-size: var(--font-xl);
+  font-weight: 500;
   z-index: 1;
 }
 
@@ -133,15 +173,17 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: white;
+  color: var(--text-primary);
   font-size: var(--font-xl);
+  font-weight: 500;
   text-align: center;
   z-index: 1;
 }
 
 .model-viewer-error-details {
   font-size: var(--font-base);
-  margin-top: var(--spacing-sm);
+  margin-top: var(--spacing-2);
+  color: var(--text-secondary);
 }
 
 .model-viewer-element {
@@ -155,14 +197,16 @@
   justify-content: center;
   align-items: center;
   min-height: 50vh;
-  background-color: var(--bg-primary);
+  background-color: var(--bg-neutral);
   border-radius: var(--radius-lg);
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
 }
 
 .audio-viewer-icon {
   font-size: var(--font-icon);
+  color: var(--text-secondary);
 }
 
 .audio-viewer-controls {
@@ -178,11 +222,13 @@
   background-color: #000;
   border-radius: var(--radius-lg);
   min-height: 70vh;
+  overflow: hidden;
 }
 
 .video-viewer-element {
   max-width: 100%;
   max-height: 70vh;
+  border-radius: var(--radius-md);
 }
 
 /* Unknown File Viewer Styles */
@@ -191,14 +237,16 @@
   justify-content: center;
   align-items: center;
   min-height: 50vh;
-  background-color: var(--bg-primary);
+  background-color: var(--bg-neutral);
   border-radius: var(--radius-lg);
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
 }
 
 .unknown-viewer-icon {
   font-size: var(--font-icon);
+  color: var(--text-secondary);
 }
 
 .unknown-viewer-info {
@@ -207,7 +255,9 @@
 
 .unknown-viewer-filename {
   font-size: var(--font-xl);
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-2);
 }
 
 .unknown-viewer-filetype {
