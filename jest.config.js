@@ -29,6 +29,6 @@ export default {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy'
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(@google/model-viewer)/)'
+    'node_modules/(?!(@google/model-viewer|wouter)/)'
   ]
 };

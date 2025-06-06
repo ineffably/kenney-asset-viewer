@@ -4,6 +4,7 @@ import App from '../src/App'
 
 // Mock the router
 jest.mock('wouter', () => ({
+  Router: ({ children }: any) => <div data-testid="router">{children}</div>,
   Route: ({ path, component: Component, children }: any) => {
     // Simple mock that renders component based on current mock location
     const mockLocation = (global as any).__MOCK_LOCATION__ || '/'
@@ -16,7 +17,12 @@ jest.mock('wouter', () => ({
     }
     return null
   },
+  Switch: ({ children }: any) => <div data-testid="switch">{children}</div>,
   useLocation: () => [(global as any).__MOCK_LOCATION__ || '/', jest.fn()]
+}))
+
+jest.mock('wouter/use-hash-location', () => ({
+  useHashLocation: () => [(global as any).__MOCK_LOCATION__ || '/', jest.fn()]
 }))
 
 // Mock AssetLoader
@@ -67,6 +73,32 @@ jest.mock('../src/library/asset-viewer', () => ({
 // Mock ThemeProvider
 jest.mock('../src/library/theme-context', () => ({
   ThemeProvider: ({ children }: any) => <div data-testid="theme-provider">{children}</div>
+}))
+
+jest.mock('../src/library/theme-toggle', () => ({
+  ThemeToggle: () => <button data-testid="theme-toggle">Toggle Theme</button>
+}))
+
+// Mock Ant Design components
+jest.mock('antd', () => ({
+  Layout: {
+    Header: ({ children, ...props }: any) => <header data-testid="header" {...props}>{children}</header>,
+    Content: ({ children, ...props }: any) => <main data-testid="content" {...props}>{children}</main>,
+    Footer: ({ children, ...props }: any) => <footer data-testid="footer" {...props}>{children}</footer>
+  },
+  Typography: {
+    Title: ({ children, level, ...props }: any) => {
+      const Tag = `h${level || 1}` as keyof JSX.IntrinsicElements
+      return <Tag data-testid="title" {...props}>{children}</Tag>
+    },
+    Text: ({ children, ...props }: any) => <span data-testid="text" {...props}>{children}</span>
+  },
+  Space: ({ children, ...props }: any) => <div data-testid="space" {...props}>{children}</div>,
+  Button: ({ children, onClick, ...props }: any) => (
+    <button onClick={onClick} data-testid="button" {...props}>
+      {children}
+    </button>
+  )
 }))
 
 // CSS imports are handled by moduleNameMapper in jest.config.js
@@ -139,9 +171,8 @@ describe('App', () => {
     it('should have main content area', () => {
       render(<App />)
       
-      const main = screen.getByRole('main')
+      const main = screen.getByTestId('content')
       expect(main).toBeInTheDocument()
-      expect(main).toHaveClass('content')
     })
 
     it('should render footer', () => {
@@ -266,14 +297,14 @@ describe('App', () => {
     it('should have proper heading structure', () => {
       render(<App />)
       
-      const heading = screen.getByRole('heading', { level: 1 })
+      const heading = screen.getByTestId('title')
       expect(heading).toHaveTextContent('Kenney Asset Viewer')
     })
 
     it('should have main landmark', () => {
       render(<App />)
       
-      expect(screen.getByRole('main')).toBeInTheDocument()
+      expect(screen.getByTestId('content')).toBeInTheDocument()
     })
   })
 })

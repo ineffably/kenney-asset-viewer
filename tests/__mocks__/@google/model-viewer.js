@@ -1,2 +1,2 @@
 // Mock for @google/model-viewer
-export default {}
+module.exports = {}

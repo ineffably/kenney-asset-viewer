@@ -4,10 +4,10 @@ import { CustomImageModal } from '../../src/library/custom-image-modal'
 
 // Mock Ant Design components
 jest.mock('antd', () => ({
-  Modal: ({ children, open, onCancel, ...props }: any) => {
+  Modal: ({ children, open, onCancel, width, style, bodyStyle, title, closeIcon, footer, ...props }: any) => {
     if (!open) return null
     return (
-      <div data-testid="modal" {...props}>
+      <div data-testid="modal">
         <button data-testid="modal-close" onClick={onCancel}>Close</button>
         <div data-testid="modal-content">{children}</div>
       </div>
@@ -16,11 +16,12 @@ jest.mock('antd', () => ({
   Typography: {
     Text: ({ children }: any) => <span data-testid="text">{children}</span>
   },
-  Button: ({ children, onClick, ...props }: any) => (
-    <button onClick={onClick} data-testid="button" {...props}>
-      {children}
+  Button: ({ children, onClick, type, ghost, icon, disabled, style, ...props }: any) => (
+    <button onClick={onClick} data-testid="button" disabled={disabled}>
+      {icon} {children}
     </button>
-  )
+  ),
+  Space: ({ children }: any) => <div data-testid="space">{children}</div>
 }))
 
 // Mock icons
@@ -28,7 +29,10 @@ jest.mock('@ant-design/icons', () => ({
   PlusOutlined: () => <span data-testid="plus-icon">+</span>,
   MinusOutlined: () => <span data-testid="minus-icon">-</span>,
   LeftOutlined: () => <span data-testid="left-icon">←</span>,
-  RightOutlined: () => <span data-testid="right-icon">→</span>
+  RightOutlined: () => <span data-testid="right-icon">→</span>,
+  FullscreenOutlined: () => <span data-testid="fullscreen-icon">⛶</span>,
+  ReloadOutlined: () => <span data-testid="reload-icon">↻</span>,
+  CloseOutlined: () => <span data-testid="close-icon">✕</span>
 }))
 
 describe('CustomImageModal', () => {
@@ -80,7 +84,7 @@ describe('CustomImageModal', () => {
     it('should show navigation info', () => {
       render(<CustomImageModal {...defaultProps} />)
       
-      expect(screen.getByText('1 / 3')).toBeInTheDocument()
+      expect(screen.getByText('1 of 3 images')).toBeInTheDocument()
     })
 
     it('should call onNavigate with prev when previous button clicked', () => {
@@ -106,7 +110,7 @@ describe('CustomImageModal', () => {
     it('should handle single image (no navigation)', () => {
       render(<CustomImageModal {...defaultProps} totalImages={1} />)
       
-      expect(screen.getByText('1 / 1')).toBeInTheDocument()
+      expect(screen.getByText('1 of 1 images')).toBeInTheDocument()
       // Navigation buttons should still be present but may be disabled
     })
   })

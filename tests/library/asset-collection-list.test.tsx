@@ -4,7 +4,8 @@ import { AssetCollectionList } from '../../src/library/asset-collection-list'
 
 // Mock AssetLoader
 const mockAssetLoader = {
-  loadAssetIndex: jest.fn()
+  loadAssetIndex: jest.fn(),
+  getCategories: jest.fn(() => ['2D assets', '3D assets', 'UI assets'])
 }
 jest.mock('../../src/library/asset-loader', () => ({
   AssetLoader: {

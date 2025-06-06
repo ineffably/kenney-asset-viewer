@@ -135,14 +135,41 @@ jest.mock('antd', () => ({
         </span>
       ))}
     </nav>
-  )
+  ),
+  Typography: {
+    Title: ({ children, level, ...props }: any) => {
+      const Tag = `h${level || 1}` as keyof JSX.IntrinsicElements
+      return <Tag data-testid="title" {...props}>{children}</Tag>
+    },
+    Text: ({ children, ...props }: any) => <span data-testid="text" {...props}>{children}</span>
+  },
+  Row: ({ children, ...props }: any) => <div data-testid="row" {...props}>{children}</div>,
+  Col: ({ children, ...props }: any) => <div data-testid="col" {...props}>{children}</div>,
+  Spin: ({ children, spinning, ...props }: any) => (
+    <div data-testid="spin" {...props}>
+      {spinning && <div data-testid="spinner">Loading...</div>}
+      {children}
+    </div>
+  ),
+  Alert: ({ message, type, ...props }: any) => (
+    <div data-testid="alert" data-type={type} {...props}>
+      {message}
+    </div>
+  ),
+  Empty: ({ description, ...props }: any) => (
+    <div data-testid="empty" {...props}>
+      {description || 'No data'}
+    </div>
+  ),
+  Tag: ({ children, ...props }: any) => <span data-testid="tag" {...props}>{children}</span>
 }))
 
 // Mock icons
 jest.mock('@ant-design/icons', () => ({
   SearchOutlined: () => <span data-testid="search-icon">🔍</span>,
   EyeOutlined: () => <span data-testid="eye-icon">👁</span>,
-  FolderOpenOutlined: () => <span data-testid="folder-icon">📁</span>
+  FolderOpenOutlined: () => <span data-testid="folder-icon">📁</span>,
+  ArrowLeftOutlined: () => <span data-testid="arrow-left-icon">←</span>
 }))
 
 // Mock file system operations
