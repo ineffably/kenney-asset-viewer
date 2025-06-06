@@ -1,4 +1,4 @@
-import { getCSSVariable, isDarkMode, getThemeColors } from './theme-utils'
+import { getCSSVariable, isDarkMode, getThemeColors } from '../../src/library/theme-utils'
 
 // Store original values to restore after tests
 const originalWindow = (global as any).window
