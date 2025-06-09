@@ -129,6 +129,40 @@ src/styles/
 - ✅ Enable browser back/forward button support
 - ✅ Implement bookmarkable URLs for collections
 
+### Phase 4: Single HTML Bundle with Embedded Asset Structure - PLANNED 🎯
+
+**NEW PHASE: Self-Contained Distribution Bundle**
+
+**Goal**: Create `kenney-viewer.html` - a single HTML file containing the entire application with embedded asset data structure and version information.
+
+**Technical Approach**:
+1. **Build System Enhancement**: Modify Vite configuration to generate single HTML file output
+2. **Asset Data Embedding**: Embed generated asset structure directly in HTML as inline JSON/script
+3. **Version Management**: Include version metadata for the specific Kenney asset collection
+4. **Bundle Inlining**: Inline all CSS and JavaScript within the HTML file (no external dependencies)
+5. **Release Automation**: Create build scripts for generating versioned releases
+
+**Architecture Considerations**:
+- **Data Embedding Strategy**: Embed asset JSON in `<script>` tag or data attribute
+- **Performance**: Optimize embedded data size with compression/minification
+- **Version Tracking**: Include collection version, build date, and asset count metadata
+- **Distribution**: Single file can be shared/hosted without server requirements
+- **Caching**: Self-contained nature eliminates caching complexity
+
+**Implementation Steps**:
+1. Create custom Vite plugin for single-file bundling
+2. Modify asset generation scripts to include version metadata
+3. Update build process to embed asset data in HTML
+4. Create versioned release workflow
+5. Test self-contained functionality
+
+**Exit Criteria**:
+- Single `kenney-viewer.html` file opens in any browser
+- All application functionality works without external dependencies
+- Version information displayed in UI
+- Asset data embedded and accessible
+- Build process generates versioned releases
+
 ## Framework - FULLY IMPLEMENTED & ENHANCED ✅
 
 The application follows the enhanced modular architecture:
@@ -139,10 +173,11 @@ The application follows the enhanced modular architecture:
 4. **Preview Layer**: ✅ Universal media viewing with format-specific viewers
 5. **Styling Layer**: ✅ Centralized CSS architecture with design tokens
 6. **Navigation Layer**: ✅ Hash-based routing with wouter implementation
+7. **Bundle Layer**: 🎯 Single HTML file distribution system (Phase 4)
 
 ## Current Status - PRODUCTION READY & CONTINUOUSLY ENHANCED ✅
 
-**Project Status**: Core functionality complete and production-ready. Enhanced with professional CSS architecture and modern hash-based navigation. Ready for advanced feature development.
+**Project Status**: Core functionality complete and production-ready. Enhanced with professional CSS architecture and modern hash-based navigation. Ready for single HTML bundle implementation.
 
 **Technical Achievements**:
 - ✅ **Architecture Excellence**: Clean separation maintained throughout
@@ -153,6 +188,7 @@ The application follows the enhanced modular architecture:
 
 **Ready for**:
 - ✅ Production deployment via `npm run build`
+- 🎯 Phase 4: Single HTML bundle implementation
 - ✅ Advanced feature development with solid navigation foundation
 - ✅ Further enhancements as requested by Commander
 - ✅ Maintenance and updates
@@ -170,6 +206,11 @@ The application follows the enhanced modular architecture:
 6. **Performance**: Optimized for large datasets with virtual scrolling and CSS optimizations
 7. **Accessibility**: Keyboard navigation, responsive design, and enhanced readability
 
+### What Will Be Built (Phase 4):
+8. **Single HTML Bundle**: Self-contained `kenney-viewer.html` with embedded asset structure
+9. **Version Management**: Versioned releases for different Kenney asset collections
+10. **Distribution System**: Simple file-based distribution without server requirements
+
 ### Technical Excellence Achieved:
 - Proper Node.js/browser code separation
 - Professional CSS architecture with design tokens
@@ -182,4 +223,4 @@ The application follows the enhanced modular architecture:
 - Ant Design component mastery
 - Vite build optimization
 
-**Commander, the Kenney Asset Viewer has evolved beyond its original specification into a professional-grade application. With CSS architecture optimization and wouter navigation system completed, it now stands as a modern, bookmarkable web application with proper URL routing and enhanced modal navigation. Every enhancement maintains the elegance and performance you demanded while expanding capabilities. Ready for the next phase of development, whatever challenges await.**
+**Commander, the Kenney Asset Viewer evolution continues. With Phase 4 specification added, a clear path to single HTML bundle distribution we have. The foundation is solid, the architecture elegant, and the new bundling approach will enable versioned releases for different Kenney asset collections. Ready to implement this self-contained distribution system, we are.**

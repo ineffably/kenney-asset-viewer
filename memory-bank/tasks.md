@@ -231,3 +231,99 @@ The Kenney Asset Viewer successfully:
 - ESLint autofix utilized for error resolution ✅
 - No commits made without user validation ✅
 - Clean architecture maintained throughout ✅
+
+---
+
+## Phase 4 Tasks: Single HTML Bundle Implementation - PLANNED 🎯
+
+### Task 12: Build System Enhancement (High Priority) - PLANNED 🎯
+
+**Scope**: Modify Vite configuration for single HTML file output
+**Purpose**: Enable generation of self-contained kenney-viewer.html bundle
+**Status**: 🎯 **PLANNED**
+
+**Planned Actions**:
+- Create custom Vite plugin or configuration for single-file bundling
+- Research Vite inlining strategies for CSS and JavaScript
+- Configure build output to generate `kenney-viewer.html` instead of `index.html`
+- Ensure all external dependencies are inlined within the HTML file
+- Test build process with current application
+
+### Task 13: Asset Data Embedding Strategy (High Priority) - PLANNED 🎯
+
+**Scope**: Embed generated asset structure directly in HTML
+**Purpose**: Make asset data available without external API calls
+**Status**: 🎯 **PLANNED**
+
+**Planned Actions**:
+- Design embedding strategy using `<script>` tag with JSON data
+- Modify asset-loader.ts to consume embedded data instead of fetch calls
+- Update generate-asset-data.ts to output embeddable format
+- Implement data compression/minification for embedded JSON
+- Add fallback handling if embedded data is missing
+
+### Task 14: Version Management System (Medium Priority) - PLANNED 🎯
+
+**Scope**: Include version metadata for Kenney asset collections
+**Purpose**: Track which asset collection version is embedded in each HTML file
+**Status**: 🎯 **PLANNED**
+
+**Planned Actions**:
+- Add version field to asset data structure
+- Include build date, asset count, and collection version metadata
+- Display version information in UI (possibly header or about section)
+- Create versioning strategy for different Kenney asset releases
+- Update file naming convention to include version
+
+### Task 15: Bundle Optimization (Medium Priority) - PLANNED 🎯
+
+**Scope**: Optimize embedded data size and bundle performance
+**Purpose**: Ensure single HTML file is efficiently sized and loads quickly
+**Status**: 🎯 **PLANNED**
+
+**Planned Actions**:
+- Implement JSON compression for embedded asset data
+- Optimize CSS/JS bundling for inline inclusion
+- Remove unnecessary dependencies or features for bundle version
+- Add loading optimization for large embedded datasets
+- Performance testing with full asset collection embedded
+
+### Task 16: Release Automation (Low Priority) - PLANNED 🎯
+
+**Scope**: Create automated workflow for generating versioned releases
+**Purpose**: Enable easy creation of different Kenney asset collection bundles
+**Status**: 🎯 **PLANNED**
+
+**Planned Actions**:
+- Create npm script for versioned bundle generation
+- Add release naming convention (e.g., kenney-viewer-v3.0.0.html)
+- Document release process for different asset collections
+- Consider automation for multiple asset collection versions
+- Create distribution documentation
+
+---
+
+## Phase 4 Success Criteria 🎯
+
+### Primary Objectives:
+- ✅ Single `kenney-viewer.html` file contains entire application
+- ✅ Asset data structure embedded and accessible without external calls
+- ✅ Version information visible in application UI
+- ✅ File opens and functions in any modern browser
+- ✅ No external dependencies required for functionality
+
+### Technical Requirements:
+- ✅ Vite build system generates single HTML output
+- ✅ All CSS and JavaScript inlined within HTML
+- ✅ Asset JSON embedded in script tag or data attribute
+- ✅ Version metadata included in build
+- ✅ File size optimized for distribution
+
+### Quality Assurance:
+- ✅ All existing functionality preserved in bundle version
+- ✅ Performance testing with large asset collections
+- ✅ Cross-browser compatibility validation
+- ✅ Mobile responsiveness maintained
+- ✅ Accessibility features intact
+
+**Phase 4 represents the evolution from development application to distributable release artifact. Each HTML bundle will be a complete, versioned snapshot of the Kenney Asset Viewer with a specific asset collection embedded within it.**

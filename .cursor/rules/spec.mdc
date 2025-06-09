@@ -62,6 +62,26 @@ Goals:
 - create a pleasant user interface that is easy to browse
 - image must be zoomable, (I think just using antd Image as it already has a zoom feature)
 
+## Phase 4: Single HTML Bundle with Embedded Asset Structure
+
+Goal: Create a self-contained kenney-viewer.html file that contains the entire application with embedded asset data structure
+
+The final output should be a single HTML file named `kenney-viewer.html` (instead of index.html) that:
+- Contains the complete application bundle (HTML, CSS, JS)
+- Has the asset data structure embedded directly in the HTML file
+- Includes version information for the kenney asset collection being viewed
+- Serves as the final distribution bundle for different Kenney asset releases
+
+**Technical Requirements:**
+- Single HTML file output: `kenney-viewer.html`
+- Embedded asset structure with version metadata
+- Self-contained - no external dependencies or API calls needed
+- Version-aware - each HTML file is tied to a specific Kenney asset collection version
+- Release-ready - each version becomes a distinct release artifact
+
+**Exit criteria:**
+We have a single HTML file that can be opened in any browser and provides the full asset viewing experience with a specific version of Kenney assets embedded within it.
+
 
 
 

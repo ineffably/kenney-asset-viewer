@@ -1,10 +1,12 @@
-import { findPreviewImages, getPreviewImageUrl } from '../../src/library/preview-image-finder'
+import {
+  findPreviewImages,
+  getPreviewImageUrl,
+} from '../../src/library/preview-image-finder'
 
 describe('preview-image-finder', () => {
   const createFile = (name: string, path: string) => ({ name, path })
-  
-  describe('findPreviewImages', () => {
 
+  describe('findPreviewImages', () => {
     it('should find preview images in collection root', () => {
       const files = [
         createFile('Preview.png', '2D assets/Animal Pack/Preview.png'),
@@ -18,14 +20,17 @@ describe('preview-image-finder', () => {
       expect(result[0]).toEqual({
         name: 'Preview.png',
         path: '2D assets/Animal Pack/Preview.png',
-        type: 'preview'
+        type: 'preview',
       })
     })
 
     it('should find sample images in collection root', () => {
       const files = [
         createFile('Sample.png', '3D assets/Furniture Kit/Sample.png'),
-        createFile('sample-image.jpg', '3D assets/Furniture Kit/sample-image.jpg'),
+        createFile(
+          'sample-image.jpg',
+          '3D assets/Furniture Kit/sample-image.jpg'
+        ),
         createFile('other.png', '3D assets/Furniture Kit/subfolder/other.png'),
       ]
 
@@ -36,12 +41,12 @@ describe('preview-image-finder', () => {
       expect(result[0]).toEqual({
         name: 'sample-image.jpg',
         path: '3D assets/Furniture Kit/sample-image.jpg',
-        type: 'sample'
+        type: 'sample',
       })
       expect(result[1]).toEqual({
         name: 'Sample.png',
         path: '3D assets/Furniture Kit/Sample.png',
-        type: 'sample'
+        type: 'sample',
       })
     })
 
@@ -56,16 +61,16 @@ describe('preview-image-finder', () => {
 
       expect(result).toHaveLength(3)
       // Check that we have the right types
-      const previewItems = result.filter(r => r.type === 'preview')
-      const sampleItems = result.filter(r => r.type === 'sample')
-      
+      const previewItems = result.filter((r) => r.type === 'preview')
+      const sampleItems = result.filter((r) => r.type === 'sample')
+
       expect(previewItems).toHaveLength(2) // Preview.jpg and icon.png (default type)
       expect(sampleItems).toHaveLength(1) // Sample.png
-      
+
       // Verify specific items exist
-      expect(result.find(r => r.name === 'Preview.jpg')?.type).toBe('preview')
-      expect(result.find(r => r.name === 'Sample.png')?.type).toBe('sample')
-      expect(result.find(r => r.name === 'icon.png')?.type).toBe('preview') // default type
+      expect(result.find((r) => r.name === 'Preview.jpg')?.type).toBe('preview')
+      expect(result.find((r) => r.name === 'Sample.png')?.type).toBe('sample')
+      expect(result.find((r) => r.name === 'icon.png')?.type).toBe('preview') // default type
     })
 
     it('should filter out non-image files', () => {
@@ -95,7 +100,7 @@ describe('preview-image-finder', () => {
       const result = findPreviewImages(files)
 
       expect(result).toHaveLength(6)
-      result.forEach(image => {
+      result.forEach((image) => {
         expect(image.type).toBe('preview')
       })
     })
@@ -116,14 +121,17 @@ describe('preview-image-finder', () => {
       const files = [
         createFile('Preview.png', '2D assets/Game Assets/Preview.png'), // Root level - included
         createFile('icon.png', '2D assets/Game Assets/icons/icon.png'), // Subdirectory - excluded
-        createFile('texture.jpg', '2D assets/Game Assets/textures/wood/texture.jpg'), // Deep subdirectory - excluded
+        createFile(
+          'texture.jpg',
+          '2D assets/Game Assets/textures/wood/texture.jpg'
+        ), // Deep subdirectory - excluded
         createFile('Sample.gif', '2D assets/Game Assets/Sample.gif'), // Root level - included
       ]
 
       const result = findPreviewImages(files)
 
       expect(result).toHaveLength(2)
-      expect(result.map(r => r.name)).toEqual(['Preview.png', 'Sample.gif'])
+      expect(result.map((r) => r.name)).toEqual(['Preview.png', 'Sample.gif'])
     })
 
     it('should handle empty file list', () => {
@@ -167,7 +175,11 @@ describe('preview-image-finder', () => {
       const result = findPreviewImages(files)
 
       expect(result).toHaveLength(3)
-      expect(result.map(r => r.name)).toEqual(['alpha.png', 'beta.png', 'zebra.png'])
+      expect(result.map((r) => r.name)).toEqual([
+        'alpha.png',
+        'beta.png',
+        'zebra.png',
+      ])
     })
 
     it('should handle mixed preview and sample types with sorting', () => {
@@ -182,20 +194,24 @@ describe('preview-image-finder', () => {
       const result = findPreviewImages(files)
 
       expect(result).toHaveLength(5)
-      
+
       // Check type distribution
-      const previewItems = result.filter(r => r.type === 'preview')
-      const sampleItems = result.filter(r => r.type === 'sample')
-      
+      const previewItems = result.filter((r) => r.type === 'preview')
+      const sampleItems = result.filter((r) => r.type === 'sample')
+
       expect(previewItems).toHaveLength(3) // a-preview.png, c-preview.png, other.png
       expect(sampleItems).toHaveLength(2) // b-sample.png, z-sample.png
-      
+
       // Verify correct type assignment
-      expect(result.find(r => r.name === 'a-preview.png')?.type).toBe('preview')
-      expect(result.find(r => r.name === 'c-preview.png')?.type).toBe('preview')
-      expect(result.find(r => r.name === 'other.png')?.type).toBe('preview') // Default type
-      expect(result.find(r => r.name === 'b-sample.png')?.type).toBe('sample')
-      expect(result.find(r => r.name === 'z-sample.png')?.type).toBe('sample')
+      expect(result.find((r) => r.name === 'a-preview.png')?.type).toBe(
+        'preview'
+      )
+      expect(result.find((r) => r.name === 'c-preview.png')?.type).toBe(
+        'preview'
+      )
+      expect(result.find((r) => r.name === 'other.png')?.type).toBe('preview') // Default type
+      expect(result.find((r) => r.name === 'b-sample.png')?.type).toBe('sample')
+      expect(result.find((r) => r.name === 'z-sample.png')?.type).toBe('sample')
     })
 
     it('should handle filename edge cases', () => {
@@ -210,15 +226,15 @@ describe('preview-image-finder', () => {
       const result = findPreviewImages(files)
 
       expect(result).toHaveLength(5)
-      
+
       // Check types based on filename content
-      const previewFile = result.find(r => r.name === 'PREVIEW.PNG')
+      const previewFile = result.find((r) => r.name === 'PREVIEW.PNG')
       expect(previewFile?.type).toBe('preview')
-      
-      const sampleFile = result.find(r => r.name === 'sample_image.jpg')
+
+      const sampleFile = result.find((r) => r.name === 'sample_image.jpg')
       expect(sampleFile?.type).toBe('sample')
-      
-      const previewIconFile = result.find(r => r.name === 'preview-icon.gif')
+
+      const previewIconFile = result.find((r) => r.name === 'preview-icon.gif')
       expect(previewIconFile?.type).toBe('preview')
     })
   })
@@ -234,10 +250,10 @@ describe('preview-image-finder', () => {
       const testPaths = [
         '3D assets/Furniture Kit/Sample.jpg',
         'Audio/Music Pack/preview.png',
-        'Icons/UI Icons/icon.svg'
+        'Icons/UI Icons/icon.svg',
       ]
 
-      testPaths.forEach(path => {
+      testPaths.forEach((path) => {
         const result = getPreviewImageUrl(path)
         expect(result).toBe(`/assets/${path}`)
       })
@@ -246,7 +262,9 @@ describe('preview-image-finder', () => {
     it('should handle empty and edge case paths', () => {
       expect(getPreviewImageUrl('')).toBe('/assets/')
       expect(getPreviewImageUrl('simple.png')).toBe('/assets/simple.png')
-      expect(getPreviewImageUrl('path/with/many/levels/image.jpg')).toBe('/assets/path/with/many/levels/image.jpg')
+      expect(getPreviewImageUrl('path/with/many/levels/image.jpg')).toBe(
+        '/assets/path/with/many/levels/image.jpg'
+      )
     })
 
     it('should handle paths with special characters', () => {
@@ -268,21 +286,25 @@ describe('preview-image-finder', () => {
         createFile('table.fbx', '3D assets/Furniture Kit/FBX/table.fbx'),
       ]
 
-      const animalPackImages = findPreviewImages(files.filter(f => f.path.includes('Animal Pack Redux')))
-      const furnitureKitImages = findPreviewImages(files.filter(f => f.path.includes('Furniture Kit')))
+      const animalPackImages = findPreviewImages(
+        files.filter((f) => f.path.includes('Animal Pack Redux'))
+      )
+      const furnitureKitImages = findPreviewImages(
+        files.filter((f) => f.path.includes('Furniture Kit'))
+      )
 
       expect(animalPackImages).toHaveLength(1)
       expect(animalPackImages[0]).toEqual({
         name: 'Preview.png',
         path: '2D assets/Animal Pack Redux/Preview.png',
-        type: 'preview'
+        type: 'preview',
       })
 
       expect(furnitureKitImages).toHaveLength(1)
       expect(furnitureKitImages[0]).toEqual({
         name: 'Sample.jpg',
         path: '3D assets/Furniture Kit/Sample.jpg',
-        type: 'sample'
+        type: 'sample',
       })
     })
 
@@ -297,14 +319,14 @@ describe('preview-image-finder', () => {
       const result = findPreviewImages(files)
 
       expect(result).toHaveLength(4)
-      
+
       // Should have preview types first
-      const previewTypes = result.filter(r => r.type === 'preview')
-      const sampleTypes = result.filter(r => r.type === 'sample')
-      
+      const previewTypes = result.filter((r) => r.type === 'preview')
+      const sampleTypes = result.filter((r) => r.type === 'sample')
+
       expect(previewTypes).toHaveLength(2)
       expect(sampleTypes).toHaveLength(2)
-      
+
       // Check that preview types come first in the result
       expect(result[0].type).toBe('preview')
       expect(result[1].type).toBe('preview')

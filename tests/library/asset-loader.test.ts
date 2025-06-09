@@ -1,4 +1,8 @@
-import { AssetLoader, AssetIndex, AssetCollection } from '../../src/library/asset-loader'
+import {
+  AssetLoader,
+  AssetIndex,
+  AssetCollection,
+} from '../../src/library/asset-loader'
 
 // Mock fetch globally
 const mockFetch = jest.fn()
@@ -13,10 +17,10 @@ describe('AssetLoader', () => {
     // Reset singleton instance
     ;(AssetLoader as any).instance = undefined
     assetLoader = AssetLoader.getInstance()
-    
+
     // Reset fetch mock
     mockFetch.mockReset()
-    
+
     // Mock data
     mockAssetIndex = {
       totalFolders: 3,
@@ -27,21 +31,21 @@ describe('AssetLoader', () => {
           name: 'Animal Pack',
           category: '2D assets',
           fileCount: 50,
-          jsonFile: 'animal-pack.json'
+          jsonFile: 'animal-pack.json',
         },
         {
           name: 'UI Kit',
           category: '2D assets',
           fileCount: 30,
-          jsonFile: 'ui-kit.json'
+          jsonFile: 'ui-kit.json',
         },
         {
           name: 'Furniture Set',
           category: '3D assets',
           fileCount: 70,
-          jsonFile: 'furniture-set.json'
-        }
-      ]
+          jsonFile: 'furniture-set.json',
+        },
+      ],
     }
 
     mockAssetCollection = {
@@ -50,8 +54,8 @@ describe('AssetLoader', () => {
       files: [
         { name: 'dog.png', path: '2D assets/Animal Pack/dog.png' },
         { name: 'cat.png', path: '2D assets/Animal Pack/cat.png' },
-        { name: 'Preview.png', path: '2D assets/Animal Pack/Preview.png' }
-      ]
+        { name: 'Preview.png', path: '2D assets/Animal Pack/Preview.png' },
+      ],
     }
   })
 
@@ -69,7 +73,7 @@ describe('AssetLoader', () => {
     it('should maintain state across getInstance calls', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
 
       const instance1 = AssetLoader.getInstance()
@@ -88,7 +92,7 @@ describe('AssetLoader', () => {
     it('should successfully load asset index', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
 
       const result = await assetLoader.loadAssetIndex()
@@ -100,7 +104,7 @@ describe('AssetLoader', () => {
     it('should return cached asset index on subsequent calls', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
 
       const result1 = await assetLoader.loadAssetIndex()
@@ -114,7 +118,7 @@ describe('AssetLoader', () => {
     it('should handle fetch errors', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
-        statusText: 'Not Found'
+        statusText: 'Not Found',
       })
 
       await expect(assetLoader.loadAssetIndex()).rejects.toThrow(
@@ -125,13 +129,15 @@ describe('AssetLoader', () => {
     it('should handle network errors', async () => {
       mockFetch.mockRejectedValueOnce(new Error('Network error'))
 
-      await expect(assetLoader.loadAssetIndex()).rejects.toThrow('Network error')
+      await expect(assetLoader.loadAssetIndex()).rejects.toThrow(
+        'Network error'
+      )
     })
 
     it('should handle null response data', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => null
+        json: async () => null,
       })
 
       await expect(assetLoader.loadAssetIndex()).rejects.toThrow(
@@ -144,7 +150,7 @@ describe('AssetLoader', () => {
     it('should successfully load asset collection', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetCollection
+        json: async () => mockAssetCollection,
       })
 
       const result = await assetLoader.loadAssetCollection('animal-pack.json')
@@ -156,7 +162,7 @@ describe('AssetLoader', () => {
     it('should return cached collection on subsequent calls', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetCollection
+        json: async () => mockAssetCollection,
       })
 
       const result1 = await assetLoader.loadAssetCollection('animal-pack.json')
@@ -171,20 +177,21 @@ describe('AssetLoader', () => {
       const mockUiCollection = {
         name: 'UI Kit',
         category: '2D assets',
-        files: [{ name: 'button.png', path: '2D assets/UI Kit/button.png' }]
+        files: [{ name: 'button.png', path: '2D assets/UI Kit/button.png' }],
       }
 
       mockFetch
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => mockAssetCollection
+          json: async () => mockAssetCollection,
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => mockUiCollection
+          json: async () => mockUiCollection,
         })
 
-      const animalPack = await assetLoader.loadAssetCollection('animal-pack.json')
+      const animalPack =
+        await assetLoader.loadAssetCollection('animal-pack.json')
       const uiKit = await assetLoader.loadAssetCollection('ui-kit.json')
 
       expect(mockFetch).toHaveBeenCalledTimes(2)
@@ -195,7 +202,7 @@ describe('AssetLoader', () => {
     it('should handle fetch errors for collections', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
-        statusText: 'Not Found'
+        statusText: 'Not Found',
       })
 
       await expect(
@@ -223,7 +230,7 @@ describe('AssetLoader', () => {
     it('should return sorted unique categories', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
 
       await assetLoader.loadAssetIndex()
@@ -241,14 +248,14 @@ describe('AssetLoader', () => {
             name: 'Another 2D Pack',
             category: '2D assets',
             fileCount: 25,
-            jsonFile: 'another-2d.json'
-          }
-        ]
+            jsonFile: 'another-2d.json',
+          },
+        ],
       }
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => indexWithDuplicates
+        json: async () => indexWithDuplicates,
       })
 
       await assetLoader.loadAssetIndex()
@@ -262,7 +269,7 @@ describe('AssetLoader', () => {
     beforeEach(async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
       await assetLoader.loadAssetIndex()
     })
@@ -286,7 +293,7 @@ describe('AssetLoader', () => {
     it('should search by category name', () => {
       const results = assetLoader.searchCollections('2D')
       expect(results).toHaveLength(2)
-      expect(results.map(r => r.name)).toEqual(['Animal Pack', 'UI Kit'])
+      expect(results.map((r) => r.name)).toEqual(['Animal Pack', 'UI Kit'])
     })
 
     it('should search case insensitively', () => {
@@ -317,7 +324,7 @@ describe('AssetLoader', () => {
     beforeEach(async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
       await assetLoader.loadAssetIndex()
     })
@@ -330,7 +337,7 @@ describe('AssetLoader', () => {
     it('should filter by exact category match', () => {
       const results = assetLoader.filterByCategory('2D assets')
       expect(results).toHaveLength(2)
-      expect(results.map(r => r.name)).toEqual(['Animal Pack', 'UI Kit'])
+      expect(results.map((r) => r.name)).toEqual(['Animal Pack', 'UI Kit'])
     })
 
     it('should filter by 3D category', () => {
@@ -361,9 +368,9 @@ describe('AssetLoader', () => {
       // Load index
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
-      
+
       const index = await assetLoader.loadAssetIndex()
       expect(index).toEqual(mockAssetIndex)
 
@@ -383,17 +390,18 @@ describe('AssetLoader', () => {
       // Load collection
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetCollection
+        json: async () => mockAssetCollection,
       })
 
-      const collection = await assetLoader.loadAssetCollection('animal-pack.json')
+      const collection =
+        await assetLoader.loadAssetCollection('animal-pack.json')
       expect(collection).toEqual(mockAssetCollection)
     })
 
     it('should maintain performance with caching', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetIndex
+        json: async () => mockAssetIndex,
       })
 
       // Load index multiple times
@@ -405,7 +413,7 @@ describe('AssetLoader', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockAssetCollection
+        json: async () => mockAssetCollection,
       })
 
       // Load same collection multiple times

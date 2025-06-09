@@ -9,17 +9,17 @@ import {
   navigateToCollection,
   navigateToHome,
   isHomeRoute,
-  isCollectionRoute
+  isCollectionRoute,
 } from '../../src/library/navigation-utils'
 
 // Mock window object
 const mockLocation = {
-  hash: ''
+  hash: '',
 }
 
 // Mock window.location at the module level
 global.window = {
-  location: mockLocation
+  location: mockLocation,
 } as any
 
 describe('navigation-utils', () => {
@@ -35,15 +35,21 @@ describe('navigation-utils', () => {
     })
 
     it('should handle special characters', () => {
-      expect(createCollectionSlug('UI Pack: Space Expansion')).toBe('ui-pack-space-expansion')
+      expect(createCollectionSlug('UI Pack: Space Expansion')).toBe(
+        'ui-pack-space-expansion'
+      )
       expect(createCollectionSlug('3D Kit: Furniture')).toBe('3d-kit-furniture')
       expect(createCollectionSlug('Pack #1 - Medieval')).toBe('pack-1-medieval')
     })
 
     it('should handle multiple spaces and hyphens', () => {
       expect(createCollectionSlug('Multiple   Spaces')).toBe('multiple-spaces')
-      expect(createCollectionSlug('Already--Has---Hyphens')).toBe('already-has-hyphens')
-      expect(createCollectionSlug('  Leading and trailing  ')).toBe('leading-and-trailing')
+      expect(createCollectionSlug('Already--Has---Hyphens')).toBe(
+        'already-has-hyphens'
+      )
+      expect(createCollectionSlug('  Leading and trailing  ')).toBe(
+        'leading-and-trailing'
+      )
     })
 
     it('should handle edge cases', () => {
@@ -111,12 +117,16 @@ describe('navigation-utils', () => {
   describe('getCollectionUrl', () => {
     it('should generate correct collection URLs', () => {
       expect(getCollectionUrl('Animal Pack')).toBe('/collection/animal-pack')
-      expect(getCollectionUrl('UI Pack: Space')).toBe('/collection/ui-pack-space')
+      expect(getCollectionUrl('UI Pack: Space')).toBe(
+        '/collection/ui-pack-space'
+      )
       expect(getCollectionUrl('3D Assets')).toBe('/collection/3d-assets')
     })
 
     it('should handle special characters in collection names', () => {
-      expect(getCollectionUrl('Pack #1 - Medieval')).toBe('/collection/pack-1-medieval')
+      expect(getCollectionUrl('Pack #1 - Medieval')).toBe(
+        '/collection/pack-1-medieval'
+      )
       expect(getCollectionUrl('Assets & More')).toBe('/collection/assets-more')
     })
   })
@@ -132,7 +142,9 @@ describe('navigation-utils', () => {
   describe('parseCollectionSlug', () => {
     it('should parse collection slugs from URLs', () => {
       expect(parseCollectionSlug('/collection/animal-pack')).toBe('animal-pack')
-      expect(parseCollectionSlug('#/collection/ui-kit-space')).toBe('ui-kit-space')
+      expect(parseCollectionSlug('#/collection/ui-kit-space')).toBe(
+        'ui-kit-space'
+      )
       expect(parseCollectionSlug('/collection/3d-assets')).toBe('3d-assets')
     })
 
@@ -145,13 +157,21 @@ describe('navigation-utils', () => {
     })
 
     it('should handle URLs with query parameters or fragments', () => {
-      expect(parseCollectionSlug('/collection/animal-pack?tab=images')).toBe('animal-pack?tab=images')
-      expect(parseCollectionSlug('/collection/animal-pack#section')).toBe('animal-pack#section')
+      expect(parseCollectionSlug('/collection/animal-pack?tab=images')).toBe(
+        'animal-pack?tab=images'
+      )
+      expect(parseCollectionSlug('/collection/animal-pack#section')).toBe(
+        'animal-pack#section'
+      )
     })
 
     it('should handle complex slugs', () => {
-      expect(parseCollectionSlug('/collection/ui-pack-space-expansion-v2')).toBe('ui-pack-space-expansion-v2')
-      expect(parseCollectionSlug('#/collection/pack-1-medieval')).toBe('pack-1-medieval')
+      expect(
+        parseCollectionSlug('/collection/ui-pack-space-expansion-v2')
+      ).toBe('ui-pack-space-expansion-v2')
+      expect(parseCollectionSlug('#/collection/pack-1-medieval')).toBe(
+        'pack-1-medieval'
+      )
     })
   })
 
@@ -222,7 +242,11 @@ describe('navigation-utils', () => {
 
     it('should handle edge cases', () => {
       expect(isCollectionRoute('/collection/a')).toBe(true)
-      expect(isCollectionRoute('/collection/very-long-collection-name-with-many-hyphens')).toBe(true)
+      expect(
+        isCollectionRoute(
+          '/collection/very-long-collection-name-with-many-hyphens'
+        )
+      ).toBe(true)
     })
   })
 
@@ -233,10 +257,10 @@ describe('navigation-utils', () => {
         'UI Pack: Space Expansion',
         '3D Kit: Furniture',
         'Pack #1 - Medieval',
-        'Assets & More'
+        'Assets & More',
       ]
 
-      collectionNames.forEach(name => {
+      collectionNames.forEach((name) => {
         const url = getCollectionUrl(name)
         const parsedSlug = parseCollectionSlug(url)
         const expectedSlug = createCollectionSlug(name)
@@ -247,10 +271,10 @@ describe('navigation-utils', () => {
     it('should have consistent route checking with expected URLs', () => {
       const collectionName = 'Animal Pack'
       const expectedUrl = getCollectionUrl(collectionName)
-      
+
       expect(isCollectionRoute(expectedUrl)).toBe(true)
       expect(isHomeRoute(expectedUrl)).toBe(false)
-      
+
       const parsedSlug = parseCollectionSlug(expectedUrl)
       expect(parsedSlug).toBe(createCollectionSlug(collectionName))
     })
@@ -260,7 +284,7 @@ describe('navigation-utils', () => {
       const slug = createCollectionSlug(collectionName)
       const jsonFile = slugToJsonFile(slug)
       const backToSlug = jsonFileToSlug(jsonFile)
-      
+
       expect(backToSlug).toBe(slug)
       expect(jsonFile).toBe(`${slug}.json`)
     })

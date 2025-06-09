@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { useKeyboardShortcuts, KeyboardShortcutsHelp } from '../../src/library/keyboard-shortcuts'
+import {
+  useKeyboardShortcuts,
+  KeyboardShortcutsHelp,
+} from '../../src/library/keyboard-shortcuts'
 
 // Test component that uses the keyboard shortcuts hook
 const TestComponent = ({
@@ -8,7 +11,7 @@ const TestComponent = ({
   onSearch,
   onEscape,
   onHelp,
-  enabled = true
+  enabled = true,
 }: {
   onBack?: () => void
   onSearch?: () => void
@@ -21,7 +24,7 @@ const TestComponent = ({
     onSearch,
     onEscape,
     onHelp,
-    enabled
+    enabled,
   })
 
   return (
@@ -46,7 +49,7 @@ describe('useKeyboardShortcuts', () => {
       onBack: jest.fn(),
       onSearch: jest.fn(),
       onEscape: jest.fn(),
-      onHelp: jest.fn()
+      onHelp: jest.fn(),
     }
   })
 
@@ -152,7 +155,7 @@ describe('useKeyboardShortcuts', () => {
   describe('input field prevention', () => {
     it('should not trigger shortcuts when typing in an input field', () => {
       render(<TestComponent {...mockCallbacks} />)
-      
+
       const input = screen.getByTestId('input')
       input.focus()
 
@@ -170,7 +173,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should not trigger shortcuts when typing in a textarea', () => {
       render(<TestComponent {...mockCallbacks} />)
-      
+
       const textarea = screen.getByTestId('textarea')
       textarea.focus()
 
@@ -187,7 +190,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should trigger shortcuts when no input is focused', () => {
       render(<TestComponent {...mockCallbacks} />)
-      
+
       // Focus on the component div (not an input)
       const component = screen.getByTestId('component')
       component.focus()
@@ -233,7 +236,7 @@ describe('useKeyboardShortcuts', () => {
   describe('optional callbacks', () => {
     it('should handle missing onBack callback', () => {
       const { onBack, ...otherCallbacks } = mockCallbacks
-      
+
       expect(() => {
         render(<TestComponent {...otherCallbacks} />)
         fireEvent.keyDown(document, { key: 'Backspace' })
@@ -244,7 +247,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should handle missing onSearch callback', () => {
       const { onSearch, ...otherCallbacks } = mockCallbacks
-      
+
       expect(() => {
         render(<TestComponent {...otherCallbacks} />)
         fireEvent.keyDown(document, { key: '/' })
@@ -253,7 +256,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should handle missing onEscape callback', () => {
       const { onEscape, ...otherCallbacks } = mockCallbacks
-      
+
       expect(() => {
         render(<TestComponent {...otherCallbacks} />)
         fireEvent.keyDown(document, { key: 'Escape' })
@@ -262,7 +265,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should handle missing onHelp callback', () => {
       const { onHelp, ...otherCallbacks } = mockCallbacks
-      
+
       expect(() => {
         render(<TestComponent {...otherCallbacks} />)
         fireEvent.keyDown(document, { key: '?' })
@@ -286,7 +289,7 @@ describe('useKeyboardShortcuts', () => {
 
       const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape' })
       const preventDefaultSpy = jest.spyOn(escapeEvent, 'preventDefault')
-      
+
       fireEvent(document, escapeEvent)
 
       expect(preventDefaultSpy).toHaveBeenCalled()
@@ -296,13 +299,13 @@ describe('useKeyboardShortcuts', () => {
       render(<TestComponent {...mockCallbacks} />)
 
       const keys = ['Escape', 'Backspace', '/', '?']
-      
-      keys.forEach(key => {
+
+      keys.forEach((key) => {
         const event = new KeyboardEvent('keydown', { key })
         const preventDefaultSpy = jest.spyOn(event, 'preventDefault')
-        
+
         fireEvent(document, event)
-        
+
         expect(preventDefaultSpy).toHaveBeenCalled()
       })
     })
@@ -312,9 +315,9 @@ describe('useKeyboardShortcuts', () => {
 
       const event = new KeyboardEvent('keydown', { key: 'h', ctrlKey: true })
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault')
-      
+
       fireEvent(document, event)
-      
+
       expect(preventDefaultSpy).toHaveBeenCalled()
     })
   })
@@ -326,11 +329,17 @@ describe('useKeyboardShortcuts', () => {
 
       const { unmount } = render(<TestComponent {...mockCallbacks} />)
 
-      expect(addEventListenerSpy).toHaveBeenCalledWith('keydown', expect.any(Function))
+      expect(addEventListenerSpy).toHaveBeenCalledWith(
+        'keydown',
+        expect.any(Function)
+      )
 
       unmount()
 
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('keydown', expect.any(Function))
+      expect(removeEventListenerSpy).toHaveBeenCalledWith(
+        'keydown',
+        expect.any(Function)
+      )
 
       addEventListenerSpy.mockRestore()
       removeEventListenerSpy.mockRestore()
@@ -372,7 +381,9 @@ describe('useKeyboardShortcuts', () => {
     })
 
     it('should update when enabled state changes', () => {
-      const { rerender } = render(<TestComponent {...mockCallbacks} enabled={true} />)
+      const { rerender } = render(
+        <TestComponent {...mockCallbacks} enabled={true} />
+      )
 
       fireEvent.keyDown(document, { key: 'Escape' })
       expect(mockCallbacks.onEscape).toHaveBeenCalledTimes(1)
@@ -424,7 +435,7 @@ describe('useKeyboardShortcuts', () => {
 
       // Test each input type
       const inputs = ['password', 'email', 'number']
-      inputs.forEach(inputType => {
+      inputs.forEach((inputType) => {
         const input = screen.getByTestId(inputType)
         input.focus()
 
@@ -462,12 +473,12 @@ describe('KeyboardShortcutsHelp', () => {
     })
 
     expect(kbdElements.length).toBeGreaterThan(0)
-    
+
     // Check that kbd elements have the expected styling
-    kbdElements.forEach(kbd => {
+    kbdElements.forEach((kbd) => {
       expect(kbd).toHaveStyle({
         fontFamily: 'monospace',
-        fontSize: '12px'
+        fontSize: '12px',
       })
     })
   })
@@ -480,7 +491,7 @@ describe('KeyboardShortcutsHelp', () => {
       { key: '/', description: 'Focus search' },
       { key: 'Escape', description: 'Close modal/go back' },
       { key: '?', description: 'Show help' },
-      { key: 'Ctrl/Cmd + H', description: 'Show help' }
+      { key: 'Ctrl/Cmd + H', description: 'Show help' },
     ]
 
     expectedShortcuts.forEach(({ key, description }) => {
@@ -498,7 +509,9 @@ describe('KeyboardShortcutsHelp', () => {
     render(<KeyboardShortcutsHelp />)
 
     // Should have a heading
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Keyboard Shortcuts')
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
+      'Keyboard Shortcuts'
+    )
 
     // Should have kbd elements for each shortcut
     const kbdElements = screen.getAllByText((content, element) => {

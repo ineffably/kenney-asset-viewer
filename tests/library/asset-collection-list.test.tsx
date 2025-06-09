@@ -80,7 +80,9 @@ jest.mock('antd', () => {
         )
       },
       {
-        Item: ({ children }: any) => <div data-testid="list-item">{children}</div>
+        Item: ({ children }: any) => (
+          <div data-testid="list-item">{children}</div>
+        ),
       }
     ),
     Carousel: ({ children, ...props }: any) => (
@@ -115,11 +117,7 @@ jest.mock('antd', () => {
         {children}
       </span>
     ),
-    Space: ({ children }: any) => (
-      <div data-testid="space">
-        {children}
-      </div>
-    ),
+    Space: ({ children }: any) => <div data-testid="space">{children}</div>,
   }
 })
 
@@ -177,9 +175,17 @@ describe('AssetCollectionList', () => {
     )
     ;(mockAssetLoader.loadAssetCollection as jest.Mock).mockResolvedValue({
       files: [
-        { path: '/previews/animal1.png', name: 'animal1.png', type: 'image/png' },
-        { path: '/previews/animal2.png', name: 'animal2.png', type: 'image/png' },
-      ]
+        {
+          path: '/previews/animal1.png',
+          name: 'animal1.png',
+          type: 'image/png',
+        },
+        {
+          path: '/previews/animal2.png',
+          name: 'animal2.png',
+          type: 'image/png',
+        },
+      ],
     })
   })
 
@@ -330,7 +336,9 @@ describe('AssetCollectionList', () => {
       })
       render(<AssetCollectionList {...defaultProps} />)
       await waitFor(() => {
-        expect(screen.getByText(/Showing 0 of 0 collections/)).toBeInTheDocument()
+        expect(
+          screen.getByText(/Showing 0 of 0 collections/)
+        ).toBeInTheDocument()
         expect(screen.getByTestId('empty-list')).toBeInTheDocument()
       })
     })
@@ -340,9 +348,7 @@ describe('AssetCollectionList', () => {
       render(<AssetCollectionList {...defaultProps} />)
       await waitFor(() => {
         expect(screen.getByText('Animal Pack')).toBeInTheDocument()
-        expect(
-          screen.queryByTestId('animated-image')
-        ).not.toBeInTheDocument()
+        expect(screen.queryByTestId('animated-image')).not.toBeInTheDocument()
       })
     })
   })

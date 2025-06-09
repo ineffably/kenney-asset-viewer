@@ -1,14 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import {
-  Card,
-  List,
-  Space,
-  Typography,
-  Tag,
-  Spin,
-  Alert,
-  Carousel,
-} from 'antd'
+import { Card, List, Space, Typography, Tag, Spin, Alert, Carousel } from 'antd'
 import { FolderOutlined } from '@ant-design/icons'
 import { AssetLoader, AssetIndex } from './asset-loader'
 import {
@@ -94,7 +85,6 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
     setFilteredCollections(results)
   }
 
-
   const loadPreviewImagesForCollection = async (jsonFile: string) => {
     if (previewImages.has(jsonFile)) {
       return previewImages.get(jsonFile)!
@@ -176,7 +166,10 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
         type="error"
         showIcon
         action={
-          <button onClick={loadAssetIndex} className="collection-error-container">
+          <button
+            onClick={loadAssetIndex}
+            className="collection-error-container"
+          >
             Retry
           </button>
         }
@@ -445,12 +438,11 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
 
   return (
     <div>
-
       <div className="collection-stats">
         <Space>
           <Text className="collection-stats-text">
-            Showing {filteredCollections?.length || 0} of {assetIndex?.totalFolders || 0}{' '}
-            collections
+            Showing {filteredCollections?.length || 0} of{' '}
+            {assetIndex?.totalFolders || 0} collections
           </Text>
           <Text className="collection-stats-text">•</Text>
           <Text className="collection-stats-text">

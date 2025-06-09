@@ -132,23 +132,26 @@ function App() {
               </div>
             </Content>
           </Route>
-          <Route path="/collection/:slug" component={({ params }) => (
-            <>
-              <StickyHeader
-                searchQuery=""
-                selectedCategory=""
-                categories={[]}
-                onSearch={() => {}}
-                onCategoryChange={() => {}}
-                showSearchFilter={false}
-              />
-              <Content className="app-content">
-                <div className="content-container">
-                  <CollectionRoute params={params} />
-                </div>
-              </Content>
-            </>
-          )} />
+          <Route
+            path="/collection/:slug"
+            component={({ params }) => (
+              <>
+                <StickyHeader
+                  searchQuery=""
+                  selectedCategory=""
+                  categories={[]}
+                  onSearch={() => {}}
+                  onCategoryChange={() => {}}
+                  showSearchFilter={false}
+                />
+                <Content className="app-content">
+                  <div className="content-container">
+                    <CollectionRoute params={params} />
+                  </div>
+                </Content>
+              </>
+            )}
+          />
           <Route>
             <StickyHeader
               searchQuery=""

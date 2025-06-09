@@ -9,7 +9,11 @@ import { CollectionLookup } from '../src/library/collection-lookup'
 // Mock Wouter to avoid ESM import issues
 jest.mock('wouter', () => ({
   Router: ({ children }: any) => <div data-testid="router">{children}</div>,
-  Route: ({ children, path }: any) => <div data-testid="route" data-path={path}>{children}</div>,
+  Route: ({ children, path }: any) => (
+    <div data-testid="route" data-path={path}>
+      {children}
+    </div>
+  ),
   Switch: ({ children }: any) => <div data-testid="switch">{children}</div>,
   useLocation: () => ['/', jest.fn()],
 }))
@@ -26,8 +30,9 @@ const mockedAssetLoader = AssetLoader as jest.Mocked<typeof AssetLoader>
 
 // 2. Mock CollectionLookup
 jest.mock('../src/library/collection-lookup')
-const mockedCollectionLookup =
-  CollectionLookup as jest.Mocked<typeof CollectionLookup>
+const mockedCollectionLookup = CollectionLookup as jest.Mocked<
+  typeof CollectionLookup
+>
 
 // 3. Mock child components that are not the focus of the test
 jest.mock('../src/library/asset-collection-list', () => ({
@@ -106,7 +111,7 @@ describe('App', () => {
     mockUseHashLocation.mockReturnValue(['/collection/some-slug', jest.fn()])
     // Dont resolve findBySlug immediately
     let resolvePromise: (value: unknown) => void
-    const promise = new Promise(resolve => {
+    const promise = new Promise((resolve) => {
       resolvePromise = resolve
     })
     mockGetInstance.loadAssetIndex.mockReturnValue(promise)

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { viteSingleFile } from 'vite-plugin-singlefile'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import fs from 'fs'
@@ -10,6 +11,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   plugins: [
     react(),
+    // Add single file plugin for production builds
+    process.env.NODE_ENV === 'production' &&
+      viteSingleFile({
+        removeViteModuleLoader: true,
+        inlinePattern: [], // Inline all assets
+        deleteInlinedFiles: true,
+      }),
     // Custom plugin to serve generated files and assets
     {
       name: 'serve-assets',
@@ -93,7 +101,7 @@ export default defineConfig({
         })
       },
     },
-  ],
+  ].filter(Boolean), // Remove falsy plugins
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -117,6 +125,12 @@ export default defineConfig({
           },
         },
       ],
+      output: {
+        // Configure output naming for single file
+        entryFileNames: 'assets/[name].js',
+        chunkFileNames: 'assets/[name].js',
+        assetFileNames: 'assets/[name].[ext]',
+      },
     },
   },
   // Configure static file serving

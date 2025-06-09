@@ -9,11 +9,13 @@ jest.mock('antd', () => ({
     if (!open) return null
     return (
       <div data-testid="universal-modal" {...props}>
-        <button data-testid="modal-close" onClick={onCancel}>Close</button>
+        <button data-testid="modal-close" onClick={onCancel}>
+          Close
+        </button>
         <div data-testid="modal-content">{children}</div>
       </div>
     )
-  }
+  },
 }))
 
 // Mock media detection
@@ -24,13 +26,13 @@ jest.mock('../../src/library/media-detector', () => ({
     AUDIO: 'audio',
     VIDEO: 'video',
     MODEL_3D: 'model_3d',
-    UNKNOWN: 'unknown'
-  }
+    UNKNOWN: 'unknown',
+  },
 }))
 
 // Mock theme utilities
 jest.mock('../../src/library/theme-utils', () => ({
-  neutralBackground: jest.fn(() => '#ffffff')
+  neutralBackground: jest.fn(() => '#ffffff'),
 }))
 
 // Mock @google/model-viewer
@@ -40,15 +42,15 @@ jest.mock('@google/model-viewer', () => ({}))
 const mockModelViewer = {
   addEventListener: jest.fn(),
   removeEventListener: jest.fn(),
-  setAttribute: jest.fn()
+  setAttribute: jest.fn(),
 }
 
 // Mock web component registration
 Object.defineProperty(window, 'customElements', {
   value: {
     get: jest.fn(() => true), // Model viewer is "registered"
-    define: jest.fn()
-  }
+    define: jest.fn(),
+  },
 })
 
 // Mock document.createElement for model-viewer
@@ -64,10 +66,10 @@ document.createElement = jest.fn((tagName: string) => {
 const mockLocalStorage = {
   getItem: jest.fn(() => 'light'),
   setItem: jest.fn(),
-  removeItem: jest.fn()
+  removeItem: jest.fn(),
 }
 Object.defineProperty(window, 'localStorage', {
-  value: mockLocalStorage
+  value: mockLocalStorage,
 })
 
 // Mock matchMedia for theme
@@ -75,8 +77,8 @@ Object.defineProperty(window, 'matchMedia', {
   value: jest.fn(() => ({
     matches: false,
     addEventListener: jest.fn(),
-    removeEventListener: jest.fn()
-  }))
+    removeEventListener: jest.fn(),
+  })),
 })
 
 const TestWrapper = ({ children }: { children: React.ReactNode }) => (
@@ -84,7 +86,10 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => (
 )
 
 describe('UniversalMediaModal', () => {
-  const { detectMediaType, MediaType } = require('../../src/library/media-detector')
+  const {
+    detectMediaType,
+    MediaType,
+  } = require('../../src/library/media-detector')
 
   const defaultProps = {
     isOpen: true,
@@ -94,11 +99,11 @@ describe('UniversalMediaModal', () => {
       files: [
         { relativePath: 'test-image.png', size: 1024 },
         { relativePath: 'test-audio.mp3', size: 2048 },
-        { relativePath: 'test-video.mp4', size: 4096 }
-      ]
+        { relativePath: 'test-video.mp4', size: 4096 },
+      ],
     },
     onClose: jest.fn(),
-    onNavigate: jest.fn()
+    onNavigate: jest.fn(),
   }
 
   beforeEach(() => {
@@ -113,7 +118,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByTestId('universal-modal')).toBeInTheDocument()
     })
 
@@ -123,7 +128,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} isOpen={false} />
         </TestWrapper>
       )
-      
+
       expect(screen.queryByTestId('universal-modal')).not.toBeInTheDocument()
     })
 
@@ -133,7 +138,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByText('test-image.png')).toBeInTheDocument()
     })
   })
@@ -141,26 +146,26 @@ describe('UniversalMediaModal', () => {
   describe('media type detection and viewers', () => {
     it('should render image viewer for image files', () => {
       detectMediaType.mockReturnValue(MediaType.IMAGE)
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...defaultProps} filePath="image.png" />
         </TestWrapper>
       )
-      
+
       expect(screen.getByRole('img')).toBeInTheDocument()
       expect(screen.getByRole('img')).toHaveAttribute('src', 'image.png')
     })
 
     it('should render audio viewer for audio files', () => {
       detectMediaType.mockReturnValue(MediaType.AUDIO)
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...defaultProps} filePath="audio.mp3" />
         </TestWrapper>
       )
-      
+
       const audio = screen.getByTestId('audio-player')
       expect(audio).toBeInTheDocument()
       expect(audio).toHaveAttribute('src', 'audio.mp3')
@@ -168,13 +173,13 @@ describe('UniversalMediaModal', () => {
 
     it('should render video viewer for video files', () => {
       detectMediaType.mockReturnValue(MediaType.VIDEO)
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...defaultProps} filePath="video.mp4" />
         </TestWrapper>
       )
-      
+
       const video = screen.getByTestId('video-player')
       expect(video).toBeInTheDocument()
       expect(video).toHaveAttribute('src', 'video.mp4')
@@ -182,27 +187,29 @@ describe('UniversalMediaModal', () => {
 
     it('should render model viewer for 3D model files', () => {
       detectMediaType.mockReturnValue(MediaType.MODEL_3D)
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...defaultProps} filePath="model.glb" />
         </TestWrapper>
       )
-      
+
       expect(screen.getByTestId('model-viewer')).toBeInTheDocument()
     })
 
     it('should render unknown viewer for unsupported files', () => {
       detectMediaType.mockReturnValue(MediaType.UNKNOWN)
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...defaultProps} filePath="document.pdf" />
         </TestWrapper>
       )
-      
+
       expect(screen.getByTestId('unknown-viewer')).toBeInTheDocument()
-      expect(screen.getByText(/Cannot preview this file type/)).toBeInTheDocument()
+      expect(
+        screen.getByText(/Cannot preview this file type/)
+      ).toBeInTheDocument()
     })
   })
 
@@ -213,7 +220,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByLabelText('Previous file')).toBeInTheDocument()
       expect(screen.getByLabelText('Next file')).toBeInTheDocument()
     })
@@ -223,16 +230,16 @@ describe('UniversalMediaModal', () => {
         ...defaultProps,
         collection: {
           name: 'Single File',
-          files: [{ relativePath: 'single.png', size: 1024 }]
-        }
+          files: [{ relativePath: 'single.png', size: 1024 }],
+        },
       }
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...singleFileProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.queryByLabelText('Previous file')).not.toBeInTheDocument()
       expect(screen.queryByLabelText('Next file')).not.toBeInTheDocument()
     })
@@ -243,9 +250,9 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.click(screen.getByLabelText('Previous file'))
-      
+
       expect(defaultProps.onNavigate).toHaveBeenCalledWith('test-video.mp4') // Previous file
     })
 
@@ -255,9 +262,9 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.click(screen.getByLabelText('Next file'))
-      
+
       expect(defaultProps.onNavigate).toHaveBeenCalledWith('test-audio.mp3') // Next file
     })
   })
@@ -269,10 +276,10 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.keyDown(document, { key: 'ArrowLeft' })
       expect(defaultProps.onNavigate).toHaveBeenCalledWith('test-video.mp4')
-      
+
       fireEvent.keyDown(document, { key: 'ArrowRight' })
       expect(defaultProps.onNavigate).toHaveBeenCalledWith('test-audio.mp3')
     })
@@ -283,9 +290,9 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.keyDown(document, { key: 'Escape' })
-      
+
       expect(defaultProps.onClose).toHaveBeenCalled()
     })
 
@@ -295,10 +302,10 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.keyDown(document, { key: 'Enter' })
       fireEvent.keyDown(document, { key: 'Space' })
-      
+
       expect(defaultProps.onNavigate).not.toHaveBeenCalled()
       expect(defaultProps.onClose).not.toHaveBeenCalled()
     })
@@ -315,7 +322,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByLabelText('Zoom in')).toBeInTheDocument()
       expect(screen.getByLabelText('Zoom out')).toBeInTheDocument()
       expect(screen.getByLabelText('Reset zoom')).toBeInTheDocument()
@@ -327,9 +334,9 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.click(screen.getByLabelText('Zoom in'))
-      
+
       expect(screen.getByText('110%')).toBeInTheDocument()
     })
 
@@ -339,9 +346,9 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.click(screen.getByLabelText('Zoom out'))
-      
+
       expect(screen.getByText('90%')).toBeInTheDocument()
     })
 
@@ -351,11 +358,11 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       // Zoom in first
       fireEvent.click(screen.getByLabelText('Zoom in'))
       expect(screen.getByText('110%')).toBeInTheDocument()
-      
+
       // Reset zoom
       fireEvent.click(screen.getByLabelText('Reset zoom'))
       expect(screen.getByText('100%')).toBeInTheDocument()
@@ -369,7 +376,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByText('1.0 KB')).toBeInTheDocument()
     })
 
@@ -379,7 +386,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByText('1 of 3')).toBeInTheDocument()
     })
   })
@@ -391,7 +398,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} collection={null} />
         </TestWrapper>
       )
-      
+
       expect(screen.getByTestId('universal-modal')).toBeInTheDocument()
     })
 
@@ -401,7 +408,7 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} filePath="" />
         </TestWrapper>
       )
-      
+
       expect(screen.getByTestId('universal-modal')).toBeInTheDocument()
     })
   })
@@ -413,9 +420,9 @@ describe('UniversalMediaModal', () => {
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       fireEvent.click(screen.getByTestId('modal-close'))
-      
+
       expect(defaultProps.onClose).toHaveBeenCalled()
     })
   })
@@ -423,13 +430,13 @@ describe('UniversalMediaModal', () => {
   describe('theme integration', () => {
     it('should apply theme-aware styles', () => {
       const { neutralBackground } = require('../../src/library/theme-utils')
-      
+
       render(
         <TestWrapper>
           <UniversalMediaModal {...defaultProps} />
         </TestWrapper>
       )
-      
+
       expect(neutralBackground).toHaveBeenCalled()
     })
   })

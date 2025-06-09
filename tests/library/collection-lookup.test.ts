@@ -11,32 +11,32 @@ describe('CollectionLookup', () => {
         name: 'Animal Pack',
         category: '2D assets',
         fileCount: 50,
-        jsonFile: 'animal-pack.json'
+        jsonFile: 'animal-pack.json',
       },
       {
         name: 'UI Pack: Space Expansion',
         category: '2D assets',
         fileCount: 30,
-        jsonFile: 'ui-pack-space-expansion.json'
+        jsonFile: 'ui-pack-space-expansion.json',
       },
       {
         name: 'Furniture Kit',
         category: '3D assets',
         fileCount: 70,
-        jsonFile: 'furniture-kit.json'
+        jsonFile: 'furniture-kit.json',
       },
       {
         name: 'Pack #1 - Medieval',
         category: 'Audio',
         fileCount: 25,
-        jsonFile: 'pack-1-medieval.json'
+        jsonFile: 'pack-1-medieval.json',
       },
       {
         name: 'Assets & More',
         category: 'Mixed',
         fileCount: 100,
-        jsonFile: 'assets-more.json'
-      }
+        jsonFile: 'assets-more.json',
+      },
     ]
 
     collectionLookup = new CollectionLookup(mockCollections)
@@ -45,7 +45,9 @@ describe('CollectionLookup', () => {
   describe('constructor and initialization', () => {
     it('should build lookup maps from collections', () => {
       expect(collectionLookup.getAllSlugs()).toContain('animal-pack')
-      expect(collectionLookup.getAllSlugs()).toContain('ui-pack-space-expansion')
+      expect(collectionLookup.getAllSlugs()).toContain(
+        'ui-pack-space-expansion'
+      )
       expect(collectionLookup.getAllSlugs()).toContain('furniture-kit')
     })
 
@@ -59,7 +61,7 @@ describe('CollectionLookup', () => {
       const allSlugs = collectionLookup.getAllSlugs()
       expect(allSlugs.length).toBeGreaterThanOrEqual(mockCollections.length)
       // Each collection should have at least one slug
-      mockCollections.forEach(collection => {
+      mockCollections.forEach((collection) => {
         const slug = collectionLookup.getSlugForCollection(collection)
         expect(allSlugs).toContain(slug)
       })
@@ -157,7 +159,9 @@ describe('CollectionLookup', () => {
     })
 
     it('should find collection with complex json filename', () => {
-      const result = collectionLookup.findByJsonFile('ui-pack-space-expansion.json')
+      const result = collectionLookup.findByJsonFile(
+        'ui-pack-space-expansion.json'
+      )
       expect(result?.name).toBe('UI Pack: Space Expansion')
     })
 
@@ -182,7 +186,7 @@ describe('CollectionLookup', () => {
     })
 
     it('should handle all collection json files', () => {
-      mockCollections.forEach(collection => {
+      mockCollections.forEach((collection) => {
         const result = collectionLookup.findByJsonFile(collection.jsonFile)
         expect(result).toEqual(collection)
       })
@@ -201,10 +205,10 @@ describe('CollectionLookup', () => {
 
     it('should include slugs from both name and json file processing', () => {
       const slugs = collectionLookup.getAllSlugs()
-      
+
       // Should contain slug for animal pack (whether from name or json file)
       expect(slugs).toContain('animal-pack')
-      
+
       // When name-based and json-based slugs are the same, Map only stores one entry
       // So we just verify the slug exists and can find the collection
       const foundCollection = collectionLookup.findBySlug('animal-pack')
@@ -214,14 +218,14 @@ describe('CollectionLookup', () => {
     it('should return array of strings', () => {
       const slugs = collectionLookup.getAllSlugs()
       expect(Array.isArray(slugs)).toBe(true)
-      slugs.forEach(slug => {
+      slugs.forEach((slug) => {
         expect(typeof slug).toBe('string')
       })
     })
 
     it('should not return null or undefined slugs', () => {
       const slugs = collectionLookup.getAllSlugs()
-      slugs.forEach(slug => {
+      slugs.forEach((slug) => {
         expect(slug).toBeTruthy()
         expect(slug.length).toBeGreaterThan(0)
       })
@@ -261,25 +265,31 @@ describe('CollectionLookup', () => {
     })
 
     it('should handle special characters in collection names', () => {
-      const specialCollection = mockCollections.find(c => c.name === 'UI Pack: Space Expansion')!
+      const specialCollection = mockCollections.find(
+        (c) => c.name === 'UI Pack: Space Expansion'
+      )!
       const slug = collectionLookup.getSlugForCollection(specialCollection)
       expect(slug).toBe('ui-pack-space-expansion')
     })
 
     it('should handle symbols and numbers', () => {
-      const symbolCollection = mockCollections.find(c => c.name === 'Pack #1 - Medieval')!
+      const symbolCollection = mockCollections.find(
+        (c) => c.name === 'Pack #1 - Medieval'
+      )!
       const slug = collectionLookup.getSlugForCollection(symbolCollection)
       expect(slug).toBe('pack-1-medieval')
     })
 
     it('should handle ampersands', () => {
-      const ampersandCollection = mockCollections.find(c => c.name === 'Assets & More')!
+      const ampersandCollection = mockCollections.find(
+        (c) => c.name === 'Assets & More'
+      )!
       const slug = collectionLookup.getSlugForCollection(ampersandCollection)
       expect(slug).toBe('assets-more')
     })
 
     it('should be consistent with findBySlug', () => {
-      mockCollections.forEach(collection => {
+      mockCollections.forEach((collection) => {
         const slug = collectionLookup.getSlugForCollection(collection)
         const foundCollection = collectionLookup.findBySlug(slug)
         expect(foundCollection).toEqual(collection)
@@ -289,7 +299,7 @@ describe('CollectionLookup', () => {
 
   describe('integration and consistency tests', () => {
     it('should maintain consistency between different lookup methods', () => {
-      mockCollections.forEach(collection => {
+      mockCollections.forEach((collection) => {
         // Test name lookup
         const byName = collectionLookup.findByName(collection.name)
         expect(byName).toEqual(collection)
@@ -309,7 +319,7 @@ describe('CollectionLookup', () => {
     })
 
     it('should handle roundtrip operations', () => {
-      mockCollections.forEach(collection => {
+      mockCollections.forEach((collection) => {
         // Name -> Slug -> Collection
         const slug = collectionLookup.getSlugForCollection(collection)
         const foundCollection = collectionLookup.findBySlug(slug)
@@ -326,20 +336,20 @@ describe('CollectionLookup', () => {
     it('should handle edge cases with special characters consistently', () => {
       const edgeCases = [
         'Pack #1 - Medieval',
-        'UI Pack: Space Expansion', 
-        'Assets & More'
+        'UI Pack: Space Expansion',
+        'Assets & More',
       ]
 
-      edgeCases.forEach(name => {
-        const collection = mockCollections.find(c => c.name === name)!
-        
+      edgeCases.forEach((name) => {
+        const collection = mockCollections.find((c) => c.name === name)!
+
         // Generate slug
         const slug = collectionLookup.getSlugForCollection(collection)
-        
+
         // Verify roundtrip works
         const foundBySlug = collectionLookup.findBySlug(slug)
         expect(foundBySlug?.name).toBe(name)
-        
+
         // Verify hasSlug works
         expect(collectionLookup.hasSlug(slug)).toBe(true)
       })
@@ -352,28 +362,30 @@ describe('CollectionLookup', () => {
           name: 'Abstract Platformer',
           category: '2D assets',
           fileCount: 45,
-          jsonFile: 'abstract-platformer.json'
+          jsonFile: 'abstract-platformer.json',
         },
         {
           name: 'Space Shooter Redux',
-          category: '2D assets', 
+          category: '2D assets',
           fileCount: 67,
-          jsonFile: 'space-shooter-redux.json'
+          jsonFile: 'space-shooter-redux.json',
         },
         {
           name: 'Tiny Town',
           category: '3D assets',
           fileCount: 89,
-          jsonFile: 'tiny-town.json'
-        }
+          jsonFile: 'tiny-town.json',
+        },
       ]
 
       const realisticLookup = new CollectionLookup(realisticCollections)
-      
+
       // Test all lookup methods work
       expect(realisticLookup.findByName('Abstract Platformer')).toBeTruthy()
       expect(realisticLookup.findBySlug('abstract-platformer')).toBeTruthy()
-      expect(realisticLookup.findByJsonFile('space-shooter-redux.json')).toBeTruthy()
+      expect(
+        realisticLookup.findByJsonFile('space-shooter-redux.json')
+      ).toBeTruthy()
       expect(realisticLookup.hasSlug('tiny-town')).toBe(true)
     })
   })

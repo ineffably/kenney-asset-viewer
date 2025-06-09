@@ -1,4 +1,9 @@
-import { isImageFile, isAudioFile, IMAGE_EXTENSIONS, AUDIO_EXTENSIONS } from '../../src/library/types'
+import {
+  isImageFile,
+  isAudioFile,
+  IMAGE_EXTENSIONS,
+  AUDIO_EXTENSIONS,
+} from '../../src/library/types'
 
 describe('types utilities', () => {
   describe('IMAGE_EXTENSIONS', () => {
@@ -12,7 +17,7 @@ describe('types utilities', () => {
     })
 
     it('should have all extensions in lowercase', () => {
-      IMAGE_EXTENSIONS.forEach(ext => {
+      IMAGE_EXTENSIONS.forEach((ext) => {
         expect(ext).toBe(ext.toLowerCase())
         expect(ext).toMatch(/^\.[a-z]+$/)
       })
@@ -28,7 +33,7 @@ describe('types utilities', () => {
     })
 
     it('should have all extensions in lowercase', () => {
-      AUDIO_EXTENSIONS.forEach(ext => {
+      AUDIO_EXTENSIONS.forEach((ext) => {
         expect(ext).toBe(ext.toLowerCase())
         expect(ext).toMatch(/^\.[a-z0-9]+$/)
       })

@@ -1,14 +1,17 @@
 import React from 'react'
 import { renderHook, act } from '@testing-library/react'
-import { useVirtualList, usePaginatedSearch } from '../../src/library/virtual-list-hook'
+import {
+  useVirtualList,
+  usePaginatedSearch,
+} from '../../src/library/virtual-list-hook'
 
 // Mock data for testing
-const createMockItems = (count: number) => 
+const createMockItems = (count: number) =>
   Array.from({ length: count }, (_, i) => ({
     id: i,
     name: `Item ${i}`,
     category: i % 2 === 0 ? 'even' : 'odd',
-    description: `Description for item ${i}`
+    description: `Description for item ${i}`,
   }))
 
 describe('useVirtualList', () => {
@@ -16,7 +19,7 @@ describe('useVirtualList', () => {
   const defaultConfig = {
     itemHeight: 50,
     containerHeight: 300,
-    overscan: 5
+    overscan: 5,
   }
 
   beforeEach(() => {
@@ -31,7 +34,7 @@ describe('useVirtualList', () => {
 
   describe('basic functionality', () => {
     it('should return correct virtual items for initial render', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
@@ -56,7 +59,7 @@ describe('useVirtualList', () => {
     })
 
     it('should calculate correct visible range without overscan', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, { ...defaultConfig, overscan: 0 })
       )
 
@@ -69,7 +72,7 @@ describe('useVirtualList', () => {
     })
 
     it('should include overscan items', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, { ...defaultConfig, overscan: 2 })
       )
 
@@ -81,9 +84,7 @@ describe('useVirtualList', () => {
     })
 
     it('should handle empty items array', () => {
-      const { result } = renderHook(() => 
-        useVirtualList([], defaultConfig)
-      )
+      const { result } = renderHook(() => useVirtualList([], defaultConfig))
 
       const { virtualItems, totalHeight } = result.current
 
@@ -93,7 +94,7 @@ describe('useVirtualList', () => {
 
     it('should handle small item count', () => {
       const smallItems = createMockItems(3)
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(smallItems, defaultConfig)
       )
 
@@ -101,13 +102,13 @@ describe('useVirtualList', () => {
 
       expect(virtualItems).toHaveLength(3)
       expect(totalHeight).toBe(3 * 50)
-      expect(virtualItems.map(item => item.index)).toEqual([0, 1, 2])
+      expect(virtualItems.map((item) => item.index)).toEqual([0, 1, 2])
     })
   })
 
   describe('item positioning', () => {
     it('should position items correctly', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
@@ -124,13 +125,13 @@ describe('useVirtualList', () => {
     })
 
     it('should maintain correct item references', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
       const { virtualItems } = result.current
 
-      virtualItems.forEach(virtualItem => {
+      virtualItems.forEach((virtualItem) => {
         expect(virtualItem.item).toBe(mockItems[virtualItem.index])
         expect(virtualItem.item.id).toBe(virtualItem.index)
         expect(virtualItem.item.name).toBe(`Item ${virtualItem.index}`)
@@ -140,7 +141,7 @@ describe('useVirtualList', () => {
 
   describe('scrollToIndex', () => {
     it('should provide scrollToIndex function', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
@@ -148,7 +149,7 @@ describe('useVirtualList', () => {
     })
 
     it('should update scroll position when scrollToIndex is called', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
@@ -159,7 +160,7 @@ describe('useVirtualList', () => {
       const { virtualItems } = result.current
 
       // Should now show items around index 10
-      const visibleIndices = virtualItems.map(item => item.index)
+      const visibleIndices = virtualItems.map((item) => item.index)
       expect(visibleIndices).toContain(10)
     })
 
@@ -170,7 +171,7 @@ describe('useVirtualList', () => {
       container.scrollTop = 0
       document.body.appendChild(container)
 
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
@@ -183,7 +184,7 @@ describe('useVirtualList', () => {
     })
 
     it('should handle scrolling to edge indices', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
@@ -193,7 +194,7 @@ describe('useVirtualList', () => {
       })
 
       const { virtualItems } = result.current
-      const visibleIndices = virtualItems.map(item => item.index)
+      const visibleIndices = virtualItems.map((item) => item.index)
       expect(Math.max(...visibleIndices)).toBe(99)
 
       // Scroll to first item
@@ -202,7 +203,7 @@ describe('useVirtualList', () => {
       })
 
       const { virtualItems: newVirtualItems } = result.current
-      const newVisibleIndices = newVirtualItems.map(item => item.index)
+      const newVisibleIndices = newVirtualItems.map((item) => item.index)
       expect(Math.min(...newVisibleIndices)).toBe(0)
     })
   })
@@ -215,11 +216,11 @@ describe('useVirtualList', () => {
       container.scrollTop = 0
       document.body.appendChild(container)
 
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
-      const initialItems = result.current.virtualItems.map(item => item.index)
+      const initialItems = result.current.virtualItems.map((item) => item.index)
 
       // Simulate scroll event
       act(() => {
@@ -228,10 +229,12 @@ describe('useVirtualList', () => {
         container.dispatchEvent(scrollEvent)
       })
 
-      const newItems = result.current.virtualItems.map(item => item.index)
+      const newItems = result.current.virtualItems.map((item) => item.index)
       expect(newItems).not.toEqual(initialItems)
       // Items should be shifted down due to scroll
-      expect(newItems.some(index => index > Math.max(...initialItems))).toBe(true)
+      expect(newItems.some((index) => index > Math.max(...initialItems))).toBe(
+        true
+      )
     })
 
     it('should ignore scroll events from non-container elements', () => {
@@ -239,30 +242,30 @@ describe('useVirtualList', () => {
       const nonContainer = document.createElement('div')
       document.body.appendChild(nonContainer)
 
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, defaultConfig)
       )
 
-      const initialItems = result.current.virtualItems.map(item => item.index)
+      const initialItems = result.current.virtualItems.map((item) => item.index)
 
       // Simulate scroll event on non-container
       act(() => {
         const scrollEvent = new Event('scroll')
         Object.defineProperty(scrollEvent, 'target', {
           value: nonContainer,
-          writable: false
+          writable: false,
         })
         nonContainer.dispatchEvent(scrollEvent)
       })
 
-      const newItems = result.current.virtualItems.map(item => item.index)
+      const newItems = result.current.virtualItems.map((item) => item.index)
       expect(newItems).toEqual(initialItems) // Should not change
     })
   })
 
   describe('configuration options', () => {
     it('should respect different item heights', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, { ...defaultConfig, itemHeight: 100 })
       )
 
@@ -276,7 +279,7 @@ describe('useVirtualList', () => {
     })
 
     it('should respect different container heights', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         useVirtualList(mockItems, { ...defaultConfig, containerHeight: 600 })
       )
 
@@ -288,16 +291,17 @@ describe('useVirtualList', () => {
     })
 
     it('should respect different overscan values', () => {
-      const withOverscan = renderHook(() => 
+      const withOverscan = renderHook(() =>
         useVirtualList(mockItems, { ...defaultConfig, overscan: 10 })
       )
 
-      const withoutOverscan = renderHook(() => 
+      const withoutOverscan = renderHook(() =>
         useVirtualList(mockItems, { ...defaultConfig, overscan: 0 })
       )
 
-      expect(withOverscan.result.current.virtualItems.length)
-        .toBeGreaterThan(withoutOverscan.result.current.virtualItems.length)
+      expect(withOverscan.result.current.virtualItems.length).toBeGreaterThan(
+        withoutOverscan.result.current.virtualItems.length
+      )
     })
   })
 
@@ -343,11 +347,13 @@ describe('useVirtualList', () => {
 
 describe('usePaginatedSearch', () => {
   const mockItems = createMockItems(100)
-  const searchFields = ['name', 'description'] as Array<keyof typeof mockItems[0]>
+  const searchFields = ['name', 'description'] as Array<
+    keyof (typeof mockItems)[0]
+  >
 
   describe('basic functionality', () => {
     it('should return all items when no search query', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 10)
       )
 
@@ -359,7 +365,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should filter items based on search query', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, 'Item 1', searchFields, 10)
       )
 
@@ -368,18 +374,18 @@ describe('usePaginatedSearch', () => {
       // Should find items containing "Item 1" (1, 10, 11, 12, ..., 19, 100)
       expect(totalItems).toBeGreaterThan(0)
       expect(totalItems).toBeLessThan(100)
-      
+
       // All current items should match the search
-      currentItems.forEach(item => {
+      currentItems.forEach((item) => {
         expect(
           item.name.toLowerCase().includes('item 1') ||
-          item.description.toLowerCase().includes('item 1')
+            item.description.toLowerCase().includes('item 1')
         ).toBe(true)
       })
     })
 
     it('should handle case-insensitive search', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, 'ITEM 5', searchFields, 10)
       )
 
@@ -388,7 +394,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should search across multiple fields', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, 'Description', searchFields, 10)
       )
 
@@ -397,7 +403,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should handle empty search results', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, 'nonexistent', searchFields, 10)
       )
 
@@ -411,7 +417,7 @@ describe('usePaginatedSearch', () => {
 
   describe('pagination', () => {
     it('should handle pagination correctly', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 10)
       )
 
@@ -439,7 +445,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should handle previous page navigation', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 10)
       )
 
@@ -459,7 +465,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should not go beyond page boundaries', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 10)
       )
 
@@ -520,11 +526,11 @@ describe('usePaginatedSearch', () => {
 
   describe('page calculations', () => {
     it('should calculate correct page counts for different page sizes', () => {
-      const pageSize5 = renderHook(() => 
+      const pageSize5 = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 5)
       )
 
-      const pageSize25 = renderHook(() => 
+      const pageSize25 = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 25)
       )
 
@@ -533,7 +539,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should handle page size larger than total items', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 200)
       )
 
@@ -543,21 +549,23 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should return correct items for each page', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 10)
       )
 
       // First page should have items 0-9
-      expect(result.current.currentItems.map(item => item.id))
-        .toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+      expect(result.current.currentItems.map((item) => item.id)).toEqual([
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+      ])
 
       // Second page should have items 10-19
       act(() => {
         result.current.nextPage()
       })
 
-      expect(result.current.currentItems.map(item => item.id))
-        .toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
+      expect(result.current.currentItems.map((item) => item.id)).toEqual([
+        10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+      ])
     })
   })
 
@@ -565,14 +573,14 @@ describe('usePaginatedSearch', () => {
     it('should ignore non-string fields', () => {
       const itemsWithMixedTypes = [
         { name: 'Item 1', value: 123, active: true },
-        { name: 'Item 2', value: 456, active: false }
+        { name: 'Item 2', value: 456, active: false },
       ]
 
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(
-          itemsWithMixedTypes, 
-          '123', 
-          ['name', 'value', 'active'] as any, 
+          itemsWithMixedTypes,
+          '123',
+          ['name', 'value', 'active'] as any,
           10
         )
       )
@@ -582,20 +590,20 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should handle whitespace in search query', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '  Description  ', searchFields, 10)
       )
 
       // Should trim whitespace and find matches
       // All items have "Description" in their description field
       expect(result.current.totalItems).toBe(100)
-      
+
       // Verify that the search actually found results
       expect(result.current.currentItems.length).toBe(10) // First page should have 10 items
     })
 
     it('should handle empty string search', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '', searchFields, 10)
       )
 
@@ -603,7 +611,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should handle whitespace-only search', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, '   ', searchFields, 10)
       )
 
@@ -613,7 +621,7 @@ describe('usePaginatedSearch', () => {
 
   describe('edge cases', () => {
     it('should handle empty items array', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch([], '', searchFields, 10)
       )
 
@@ -625,7 +633,7 @@ describe('usePaginatedSearch', () => {
     })
 
     it('should handle empty search fields', () => {
-      const { result } = renderHook(() => 
+      const { result } = renderHook(() =>
         usePaginatedSearch(mockItems, 'Item 1', [], 10)
       )
 
@@ -635,8 +643,8 @@ describe('usePaginatedSearch', () => {
 
     it('should handle single item pagination', () => {
       const singleItem = [{ name: 'Single Item', description: 'Only item' }]
-      
-      const { result } = renderHook(() => 
+
+      const { result } = renderHook(() =>
         usePaginatedSearch(singleItem, '', ['name'] as any, 10)
       )
 

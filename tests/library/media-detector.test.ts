@@ -1,17 +1,30 @@
-import { getMediaInfo, getPreviewIcon, canPreviewInModal } from '../../src/library/media-detector'
+import {
+  getMediaInfo,
+  getPreviewIcon,
+  canPreviewInModal,
+} from '../../src/library/media-detector'
 
 describe('media-detector', () => {
   describe('getMediaInfo', () => {
     describe('image formats', () => {
       it('should detect common image formats as previewable images', () => {
-        const imageFormats = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp', 'tiff']
-        
-        imageFormats.forEach(format => {
+        const imageFormats = [
+          'png',
+          'jpg',
+          'jpeg',
+          'gif',
+          'svg',
+          'webp',
+          'bmp',
+          'tiff',
+        ]
+
+        imageFormats.forEach((format) => {
           const result = getMediaInfo(`test.${format}`)
           expect(result).toEqual({
             type: 'image',
             extension: format,
-            canPreview: true
+            canPreview: true,
           })
         })
       })
@@ -21,7 +34,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'image',
           extension: 'png',
-          canPreview: true
+          canPreview: true,
         })
       })
 
@@ -30,7 +43,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'image',
           extension: 'jpeg',
-          canPreview: true
+          canPreview: true,
         })
       })
     })
@@ -38,26 +51,26 @@ describe('media-detector', () => {
     describe('3D model formats', () => {
       it('should detect web-compatible 3D formats as previewable', () => {
         const webFormats = ['glb', 'gltf']
-        
-        webFormats.forEach(format => {
+
+        webFormats.forEach((format) => {
           const result = getMediaInfo(`model.${format}`)
           expect(result).toEqual({
             type: '3d',
             extension: format,
-            canPreview: true
+            canPreview: true,
           })
         })
       })
 
       it('should detect other 3D formats as non-previewable', () => {
         const otherFormats = ['obj', 'fbx', 'dae', 'stl', '3ds']
-        
-        otherFormats.forEach(format => {
+
+        otherFormats.forEach((format) => {
           const result = getMediaInfo(`model.${format}`)
           expect(result).toEqual({
             type: '3d',
             extension: format,
-            canPreview: false
+            canPreview: false,
           })
         })
       })
@@ -67,7 +80,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: '3d',
           extension: 'glb',
-          canPreview: true
+          canPreview: true,
         })
       })
     })
@@ -75,13 +88,13 @@ describe('media-detector', () => {
     describe('audio formats', () => {
       it('should detect audio formats as previewable', () => {
         const audioFormats = ['mp3', 'wav', 'ogg', 'flac', 'aac', 'm4a']
-        
-        audioFormats.forEach(format => {
+
+        audioFormats.forEach((format) => {
           const result = getMediaInfo(`audio.${format}`)
           expect(result).toEqual({
             type: 'audio',
             extension: format,
-            canPreview: true
+            canPreview: true,
           })
         })
       })
@@ -91,7 +104,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'audio',
           extension: 'mp3',
-          canPreview: true
+          canPreview: true,
         })
       })
     })
@@ -99,13 +112,13 @@ describe('media-detector', () => {
     describe('video formats', () => {
       it('should detect video formats as previewable', () => {
         const videoFormats = ['mp4', 'webm', 'avi', 'mov', 'mkv']
-        
-        videoFormats.forEach(format => {
+
+        videoFormats.forEach((format) => {
           const result = getMediaInfo(`video.${format}`)
           expect(result).toEqual({
             type: 'video',
             extension: format,
-            canPreview: true
+            canPreview: true,
           })
         })
       })
@@ -115,7 +128,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'video',
           extension: 'mp4',
-          canPreview: true
+          canPreview: true,
         })
       })
     })
@@ -123,13 +136,13 @@ describe('media-detector', () => {
     describe('unknown formats', () => {
       it('should handle unknown file formats', () => {
         const unknownFormats = ['txt', 'pdf', 'doc', 'zip', 'rar', 'exe']
-        
-        unknownFormats.forEach(format => {
+
+        unknownFormats.forEach((format) => {
           const result = getMediaInfo(`file.${format}`)
           expect(result).toEqual({
             type: 'unknown',
             extension: format,
-            canPreview: false
+            canPreview: false,
           })
         })
       })
@@ -139,7 +152,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'unknown',
           extension: 'readme',
-          canPreview: false
+          canPreview: false,
         })
       })
 
@@ -148,7 +161,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'unknown',
           extension: '',
-          canPreview: false
+          canPreview: false,
         })
       })
 
@@ -157,7 +170,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'image',
           extension: 'png',
-          canPreview: true
+          canPreview: true,
         })
       })
 
@@ -166,7 +179,7 @@ describe('media-detector', () => {
         expect(result).toEqual({
           type: 'unknown',
           extension: '',
-          canPreview: false
+          canPreview: false,
         })
       })
     })
@@ -190,7 +203,11 @@ describe('media-detector', () => {
     })
 
     it('should return default icon for invalid media type', () => {
-      const mediaInfo = { type: 'invalid' as any, extension: 'test', canPreview: true }
+      const mediaInfo = {
+        type: 'invalid' as any,
+        extension: 'test',
+        canPreview: true,
+      }
       const result = getPreviewIcon(mediaInfo)
       expect(result).toBe('📄')
     })
@@ -202,10 +219,10 @@ describe('media-detector', () => {
         'image.png',
         'model.glb',
         'audio.mp3',
-        'video.mp4'
+        'video.mp4',
       ]
 
-      previewableFiles.forEach(filename => {
+      previewableFiles.forEach((filename) => {
         const result = canPreviewInModal(filename)
         expect(result).toBe(true)
       })
@@ -217,10 +234,10 @@ describe('media-detector', () => {
         'model.fbx',
         'document.txt',
         'archive.zip',
-        'README'
+        'README',
       ]
 
-      nonPreviewableFiles.forEach(filename => {
+      nonPreviewableFiles.forEach((filename) => {
         const result = canPreviewInModal(filename)
         expect(result).toBe(false)
       })
@@ -228,10 +245,15 @@ describe('media-detector', () => {
 
     it('should be consistent with getMediaInfo canPreview property', () => {
       const testFiles = [
-        'test.png', 'test.glb', 'test.obj', 'test.mp3', 'test.txt', 'test.fbx'
+        'test.png',
+        'test.glb',
+        'test.obj',
+        'test.mp3',
+        'test.txt',
+        'test.fbx',
       ]
 
-      testFiles.forEach(filename => {
+      testFiles.forEach((filename) => {
         const mediaInfo = getMediaInfo(filename)
         const canPreview = canPreviewInModal(filename)
         expect(canPreview).toBe(mediaInfo.canPreview)

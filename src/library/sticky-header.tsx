@@ -1,5 +1,14 @@
 import React, { useState, useEffect } from 'react'
-import { Layout, Typography, Space, Button, Input, Select, Row, Col } from 'antd'
+import {
+  Layout,
+  Typography,
+  Space,
+  Button,
+  Input,
+  Select,
+  Row,
+  Col,
+} from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { ThemeToggle } from './theme-toggle'
 import '../styles/components/sticky-header.css'
@@ -39,20 +48,23 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({
   }, [])
 
   return (
-    <div className={`sticky-header ${isScrolled ? 'sticky-header--scrolled' : ''}`}>
+    <div
+      className={`sticky-header ${isScrolled ? 'sticky-header--scrolled' : ''}`}
+    >
       {/* Main Header */}
       <Header className="app-header sticky-header__main">
         <div className="app-header-content">
           <Space align="center" size="large">
             <Title level={2} className="app-title sticky-header__title">
-              <a 
-                href="https://kenney.nl" 
-                target="_blank" 
+              <a
+                href="https://kenney.nl"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="sticky-header__title-link"
               >
                 kenney.nl
-              </a> Asset Viewer
+              </a>{' '}
+              Asset Viewer
             </Title>
           </Space>
           <Space align="center" size="middle">

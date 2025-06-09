@@ -14,17 +14,17 @@ const mockLocalStorage = {
   getItem: jest.fn(),
   setItem: jest.fn(),
   removeItem: jest.fn(),
-  clear: jest.fn()
+  clear: jest.fn(),
 }
 Object.defineProperty(window, 'localStorage', {
   value: mockLocalStorage,
-  writable: true
+  writable: true,
 })
 
 // Test component that uses the theme context
 const TestComponent = () => {
   const { theme, resolvedTheme, setTheme } = useTheme()
-  
+
   return (
     <div>
       <div data-testid="theme">{theme}</div>
@@ -51,7 +51,7 @@ describe('ThemeProvider and useTheme', () => {
     mockLocalStorage.getItem.mockReset()
     mockLocalStorage.setItem.mockReset()
     mockMatchMedia.mockReset()
-    
+
     // Setup media query mock
     mediaQueryListeners = []
     mockMediaQuery = {
@@ -61,10 +61,10 @@ describe('ThemeProvider and useTheme', () => {
           mediaQueryListeners.push(callback)
         }
       }),
-      removeEventListener: jest.fn()
+      removeEventListener: jest.fn(),
     }
     mockMatchMedia.mockReturnValue(mockMediaQuery)
-    
+
     // Reset document
     document.documentElement.classList.remove('light', 'dark')
     document.documentElement.removeAttribute('data-theme')
@@ -172,7 +172,7 @@ describe('ThemeProvider and useTheme', () => {
       // Simulate system theme change to dark
       act(() => {
         mockMediaQuery.matches = true
-        mediaQueryListeners.forEach(listener => listener({ matches: true }))
+        mediaQueryListeners.forEach((listener) => listener({ matches: true }))
       })
 
       expect(screen.getByTestId('resolved-theme')).toHaveTextContent('dark')
@@ -299,7 +299,7 @@ describe('ThemeProvider and useTheme', () => {
 
       act(() => {
         mockMediaQuery.matches = true
-        mediaQueryListeners.forEach(listener => listener({ matches: true }))
+        mediaQueryListeners.forEach((listener) => listener({ matches: true }))
       })
 
       expect(document.documentElement.classList.contains('dark')).toBe(true)
@@ -312,7 +312,7 @@ describe('ThemeProvider and useTheme', () => {
     it('should handle missing window in SSR', () => {
       // Save original window
       const originalWindow = global.window
-      
+
       // Mock SSR environment
       delete (global as any).window
 
@@ -383,11 +383,17 @@ describe('ThemeProvider and useTheme', () => {
         </ThemeProvider>
       )
 
-      expect(mockMediaQuery.addEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+      expect(mockMediaQuery.addEventListener).toHaveBeenCalledWith(
+        'change',
+        expect.any(Function)
+      )
 
       unmount()
 
-      expect(mockMediaQuery.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+      expect(mockMediaQuery.removeEventListener).toHaveBeenCalledWith(
+        'change',
+        expect.any(Function)
+      )
     })
   })
 
@@ -451,7 +457,7 @@ describe('ThemeProvider and useTheme', () => {
       // System changes to dark
       act(() => {
         mockMediaQuery.matches = true
-        mediaQueryListeners.forEach(listener => listener({ matches: true }))
+        mediaQueryListeners.forEach((listener) => listener({ matches: true }))
       })
 
       expect(screen.getByTestId('resolved-theme')).toHaveTextContent('dark')
@@ -460,7 +466,7 @@ describe('ThemeProvider and useTheme', () => {
       // System changes back to light
       act(() => {
         mockMediaQuery.matches = false
-        mediaQueryListeners.forEach(listener => listener({ matches: false }))
+        mediaQueryListeners.forEach((listener) => listener({ matches: false }))
       })
 
       expect(screen.getByTestId('resolved-theme')).toHaveTextContent('light')
