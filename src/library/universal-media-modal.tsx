@@ -14,7 +14,13 @@ declare global {
           src?: string
           'camera-controls'?: boolean
           'auto-rotate'?: boolean
+          'auto-rotate-delay'?: string
+          'rotation-per-second'?: string
+          'camera-orbit'?: string
           loading?: 'auto' | 'lazy' | 'eager'
+          'shadow-intensity'?: string
+          'exposure'?: string
+          'tone-mapping'?: string
           style?: React.CSSProperties
         },
         HTMLElement
@@ -136,7 +142,6 @@ const ImageViewer: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
 const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
   const [isLoading, setIsLoading] = React.useState(true)
   const [hasError, setHasError] = React.useState(false)
-  const themeColors = getThemeColors()
 
   React.useEffect(() => {
     console.log('[3D VIEWER] Loading model:', src)

@@ -3,14 +3,6 @@ import { Spin, Card } from 'antd'
 import '@google/model-viewer'
 import { getMediaInfo } from './media-detector'
 
-// Extend JSX types for model-viewer
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      'model-viewer': any
-    }
-  }
-}
 
 interface Inline3DViewerProps {
   src: string

@@ -22,16 +22,21 @@ The application is currently in active development and testing. We are perfectin
 
 ## Preview
 
-### Home Page
+### Application Demo
+<img src="./app-images/kenney-viewer-03.gif" alt="Kenney Asset Viewer Demo" width="45%"> <img src="./app-images/kenney-viewer-04.gif" alt="Kenney Asset Viewer Advanced Features" width="45%">
+
+### Screenshots
+
+#### Home Page
 [<img src="./preview-images/home-page.png" width="300" alt="Kenney Asset Viewer Home Page">](./preview-images/home-page.png)
 
-### Asset Browser
+#### Asset Browser
 [<img src="./preview-images/asset-browser.png" width="300" alt="Asset Browser Interface">](./preview-images/asset-browser.png)
 
-### Single Asset View
+#### Single Asset View
 [<img src="./preview-images/single-asset.png" width="300" alt="Single Asset Detail View">](./preview-images/single-asset.png)
 
-### Asset Sample Image View
+#### Asset Sample Image View
 [<img src="./preview-images/asset-sample-image-view.png" width="300" alt="Asset Sample Image Viewer">](./preview-images/asset-sample-image-view.png)
 
 ## Features

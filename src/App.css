@@ -3,6 +3,7 @@
 .app-layout {
   min-height: 100vh;
   background: var(--bg-primary);
+  padding: 4px;
 }
 
 .app-header {

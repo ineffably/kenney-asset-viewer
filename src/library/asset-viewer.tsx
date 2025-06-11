@@ -17,7 +17,6 @@ import {
   Select,
 } from 'antd'
 
-const { CheckableTag } = Tag
 import { ArrowLeftOutlined, SearchOutlined } from '@ant-design/icons'
 import { notification } from 'antd'
 import { AssetLoader, AssetCollection, AssetFile } from './asset-loader'

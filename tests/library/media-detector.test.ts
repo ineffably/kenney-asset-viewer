@@ -2,6 +2,13 @@ import {
   getMediaInfo,
   getPreviewIcon,
   canPreviewInModal,
+  canInlinePreview,
+  is3DModel,
+  get3DFormatPriority,
+  filter3DModelsByPriority,
+  getBest3DModel,
+  filterFilesByType,
+  getAvailableFileTypes,
 } from '../../src/library/media-detector'
 
 describe('media-detector', () => {
@@ -301,6 +308,122 @@ describe('media-detector', () => {
         const canPreview = canPreviewInModal(filename)
         expect(canPreview).toBe(mediaInfo.canPreview)
       })
+    })
+  })
+
+  describe('canInlinePreview', () => {
+    it('should return true for inline previewable 3D models', () => {
+      const inlineFiles = ['model.glb', 'model.gltf', 'model.obj', 'model.fbx', 'model.stl']
+      
+      inlineFiles.forEach((filename) => {
+        expect(canInlinePreview(filename)).toBe(true)
+      })
+    })
+
+    it('should return false for non-inline previewable files', () => {
+      const nonInlineFiles = ['model.dae', 'model.3ds', 'image.png', 'audio.mp3']
+      
+      nonInlineFiles.forEach((filename) => {
+        expect(canInlinePreview(filename)).toBe(false)
+      })
+    })
+  })
+
+  describe('is3DModel', () => {
+    it('should return true for 3D model files', () => {
+      const modelFiles = ['model.glb', 'model.obj', 'model.fbx', 'model.stl']
+      
+      modelFiles.forEach((filename) => {
+        expect(is3DModel(filename)).toBe(true)
+      })
+    })
+
+    it('should return false for non-3D files', () => {
+      const nonModelFiles = ['image.png', 'audio.mp3', 'video.mp4', 'doc.txt']
+      
+      nonModelFiles.forEach((filename) => {
+        expect(is3DModel(filename)).toBe(false)
+      })
+    })
+  })
+
+  describe('get3DFormatPriority', () => {
+    it('should return correct priorities for 3D formats', () => {
+      expect(get3DFormatPriority('model.glb')).toBe(1)
+      expect(get3DFormatPriority('model.gltf')).toBe(1)
+      expect(get3DFormatPriority('model.obj')).toBe(2)
+      expect(get3DFormatPriority('model.fbx')).toBe(3)
+      expect(get3DFormatPriority('model.stl')).toBe(4)
+    })
+
+    it('should return 999 for non-3D files', () => {
+      expect(get3DFormatPriority('image.png')).toBe(999)
+      expect(get3DFormatPriority('audio.mp3')).toBe(999)
+    })
+  })
+
+  describe('filter3DModelsByPriority', () => {
+    it('should filter and sort 3D models by priority', () => {
+      const files = ['model.obj', 'image.png', 'model.glb', 'model.fbx', 'audio.mp3']
+      const result = filter3DModelsByPriority(files)
+      expect(result).toEqual(['model.glb', 'model.obj', 'model.fbx'])
+    })
+
+    it('should return empty array when no 3D models', () => {
+      const files = ['image.png', 'audio.mp3', 'video.mp4']
+      const result = filter3DModelsByPriority(files)
+      expect(result).toEqual([])
+    })
+  })
+
+  describe('getBest3DModel', () => {
+    it('should return the highest priority 3D model', () => {
+      const files = ['model.obj', 'image.png', 'model.glb', 'model.fbx']
+      expect(getBest3DModel(files)).toBe('model.glb')
+    })
+
+    it('should return null when no 3D models', () => {
+      const files = ['image.png', 'audio.mp3']
+      expect(getBest3DModel(files)).toBe(null)
+    })
+  })
+
+  describe('filterFilesByType', () => {
+    const testFiles = ['image.png', 'model.glb', 'model.obj', 'audio.mp3', 'video.mp4', 'doc.txt']
+
+    it('should filter by type correctly', () => {
+      expect(filterFilesByType(testFiles, 'images')).toEqual(['image.png'])
+      expect(filterFilesByType(testFiles, '3d-glb')).toEqual(['model.glb'])
+      expect(filterFilesByType(testFiles, '3d-obj')).toEqual(['model.obj'])
+      expect(filterFilesByType(testFiles, 'audio')).toEqual(['audio.mp3'])
+      expect(filterFilesByType(testFiles, 'video')).toEqual(['video.mp4'])
+      expect(filterFilesByType(testFiles, 'all')).toEqual(testFiles)
+    })
+
+    it('should handle unknown filter types', () => {
+      expect(filterFilesByType(testFiles, 'unknown')).toEqual(testFiles)
+    })
+  })
+
+  describe('getAvailableFileTypes', () => {
+    it('should return available file types with counts', () => {
+      const files = ['image.png', 'model.glb', 'model.obj', 'audio.mp3']
+      const result = getAvailableFileTypes(files)
+      
+      expect(result).toEqual(expect.arrayContaining([
+        expect.objectContaining({ value: '3d-glb', label: 'GLB/GLTF', count: 1 }),
+        expect.objectContaining({ value: 'images', label: 'Images', count: 1 }),
+        expect.objectContaining({ value: '3d-obj', label: 'OBJ', count: 1 }),
+        expect.objectContaining({ value: 'audio', label: 'Audio', count: 1 })
+      ]))
+    })
+
+    it('should only return types with files', () => {
+      const files = ['image.png', 'image.jpg']
+      const result = getAvailableFileTypes(files)
+      
+      expect(result).toHaveLength(1)
+      expect(result[0]).toEqual({ value: 'images', label: 'Images', count: 2 })
     })
   })
 })

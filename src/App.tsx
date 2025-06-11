@@ -84,7 +84,7 @@ const CollectionRoute: React.FC<{ params: { slug: string } }> = ({
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<string[]>([])
   const [categories, setCategories] = useState<string[]>([])
 
   useEffect(() => {
@@ -107,7 +107,7 @@ function App() {
     setSearchQuery(value)
   }
 
-  const handleCategoryChange = (value: string) => {
+  const handleCategoryChange = (value: string[]) => {
     setSelectedCategory(value)
   }
 
@@ -140,7 +140,7 @@ function App() {
               <>
                 <StickyHeader
                   searchQuery=""
-                  selectedCategory=""
+                  selectedCategory={[]}
                   categories={[]}
                   onSearch={() => {}}
                   onCategoryChange={() => {}}
@@ -157,7 +157,7 @@ function App() {
           <Route>
             <StickyHeader
               searchQuery=""
-              selectedCategory=""
+              selectedCategory={[]}
               categories={[]}
               onSearch={() => {}}
               onCategoryChange={() => {}}

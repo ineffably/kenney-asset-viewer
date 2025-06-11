@@ -15,13 +15,13 @@ const { Title, Text } = Typography
 interface AssetCollectionListProps {
   onCollectionSelect: (collectionName: string) => void
   searchQuery?: string
-  selectedCategory?: string
+  selectedCategory?: string[]
 }
 
 export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
   onCollectionSelect,
   searchQuery = '',
-  selectedCategory = '',
+  selectedCategory = [],
 }) => {
   const [assetIndex, setAssetIndex] = useState<AssetIndex | null>(null)
   const [filteredCollections, setFilteredCollections] = useState<
@@ -80,8 +80,8 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
       results = assetLoader.searchCollections(searchQuery)
     }
 
-    if (selectedCategory) {
-      results = results.filter((folder) => folder.category === selectedCategory)
+    if (selectedCategory.length > 0) {
+      results = results.filter((folder) => selectedCategory.includes(folder.category))
     }
 
     setFilteredCollections(results)
