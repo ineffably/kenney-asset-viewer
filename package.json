@@ -12,6 +12,8 @@
     "format": "prettier --write .",
     "type-check": "tsc --noEmit",
     "generate-assets": "tsx scripts/generate-asset-data.ts",
+    "build:release": "npm run generate-assets && BUILD_MODE=release npm run build",
+    "create-release": "tsx scripts/create-release-bundle.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"

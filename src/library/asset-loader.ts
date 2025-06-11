@@ -21,10 +21,18 @@ export interface AssetIndex {
   }>
 }
 
+// Type declaration for embedded data in release bundles
+declare global {
+  interface Window {
+    __EMBEDDED_DATA__?: { [key: string]: any }
+  }
+}
+
 export class AssetLoader {
   private static instance: AssetLoader
   private assetIndex: AssetIndex | null = null
   private loadedCollections: Map<string, AssetCollection> = new Map()
+  private isEmbeddedMode: boolean = false
 
   static getInstance(): AssetLoader {
     if (!AssetLoader.instance) {
@@ -33,19 +41,59 @@ export class AssetLoader {
     return AssetLoader.instance
   }
 
+  constructor() {
+    this.checkEmbeddedMode()
+  }
+
+  private checkEmbeddedMode(): void {
+    const hasWindow = typeof window !== 'undefined'
+    const hasEmbeddedData = hasWindow && !!window.__EMBEDDED_DATA__
+    const isFileProtocol = hasWindow && window.location.protocol === 'file:'
+    
+    this.isEmbeddedMode = hasEmbeddedData || isFileProtocol
+    
+    if (this.isEmbeddedMode) {
+      if (hasEmbeddedData) {
+        console.log('[LOADER] Running in embedded mode (release bundle)')
+      } else {
+        console.log('[LOADER] Running in embedded mode (file:// protocol)')
+      }
+    } else {
+      console.log('[LOADER] Running in development mode')
+    }
+  }
+
   async loadAssetIndex(): Promise<AssetIndex> {
     if (this.assetIndex) {
       return this.assetIndex
     }
 
-    try {
-      const response = await fetch('/generated/simple-index.json')
+    if (!this.isEmbeddedMode) {
+      this.checkEmbeddedMode()
+    }
 
-      if (!response.ok) {
-        throw new Error(`Failed to load asset index: ${response.statusText}`)
+    try {
+      if (this.isEmbeddedMode) {
+        if (window.__EMBEDDED_DATA__) {
+          const embeddedData = window.__EMBEDDED_DATA__['simple-index.json']
+          if (!embeddedData) {
+            throw new Error('simple-index.json not found in embedded data')
+          }
+          this.assetIndex = embeddedData
+          console.log('[LOADER] Loaded asset index from embedded data')
+        } else {
+          throw new Error('Running in embedded mode (file:// protocol) but no embedded data found. This HTML file may not be a proper release bundle.')
+        }
+      } else {
+        const response = await fetch('/generated/simple-index.json')
+
+        if (!response.ok) {
+          throw new Error(`Failed to load asset index: ${response.statusText}`)
+        }
+
+        this.assetIndex = await response.json()
       }
 
-      this.assetIndex = await response.json()
       if (!this.assetIndex) {
         throw new Error('Asset index failed to load')
       }
@@ -62,16 +110,35 @@ export class AssetLoader {
       return this.loadedCollections.get(jsonFile)!
     }
 
+    if (!this.isEmbeddedMode) {
+      this.checkEmbeddedMode()
+    }
+
     try {
-      const response = await fetch(`/generated/${jsonFile}`)
+      let collection: AssetCollection
 
-      if (!response.ok) {
-        throw new Error(
-          `Failed to load collection ${jsonFile}: ${response.statusText}`
-        )
+      if (this.isEmbeddedMode) {
+        if (window.__EMBEDDED_DATA__) {
+          const embeddedCollection = window.__EMBEDDED_DATA__[jsonFile]
+          if (!embeddedCollection) {
+            throw new Error(`${jsonFile} not found in embedded data`)
+          }
+          collection = embeddedCollection
+          console.log(`[LOADER] Loaded collection ${jsonFile} from embedded data`)
+        } else {
+          throw new Error(`Running in embedded mode (file:// protocol) but no embedded data found. Cannot load collection ${jsonFile}.`)
+        }
+      } else {
+        const response = await fetch(`/generated/${jsonFile}`)
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load collection ${jsonFile}: ${response.statusText}`
+          )
+        }
+
+        collection = await response.json()
       }
-
-      const collection: AssetCollection = await response.json()
 
       this.loadedCollections.set(jsonFile, collection)
       return collection

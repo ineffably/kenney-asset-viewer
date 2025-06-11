@@ -1,3 +1,5 @@
+import { getAssetUrl } from './asset-path-utils'
+
 export interface PreviewImage {
   name: string
   path: string
@@ -53,5 +55,5 @@ export const findPreviewImages = (
 }
 
 export const getPreviewImageUrl = (imagePath: string): string => {
-  return `/assets/${imagePath}`
+  return getAssetUrl(imagePath)
 }

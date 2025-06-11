@@ -7,6 +7,8 @@ I will review the headers with the ruletype in each file to understand how to tr
 ## Commands
 - `npm run dev` - Start development server
 - `npm run build` - Build for production  
+- `npm run build:release` - Build release version with embedded data
+- `npm run create-release` - Create complete release bundle with assets
 - `npm run type-check` - Check TypeScript types
 - `npm test` - Run test suite
 - `npm run lint` - Run ESLint

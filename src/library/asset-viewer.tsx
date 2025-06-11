@@ -25,6 +25,7 @@ import {
   getPreviewIcon,
 } from './media-detector'
 import { usePaginatedSearch } from './virtual-list-hook'
+import { getAssetUrl } from './asset-path-utils'
 
 const { Title, Text } = Typography
 const { Search } = Input
@@ -100,7 +101,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
   const getFilePreview = (file: AssetFile) => {
     const mediaInfo = getMediaInfo(file.name)
     const canPreview = canPreviewInModal(file.name)
-    const mediaUrl = `/assets/${file.path}`
+    const mediaUrl = getAssetUrl(file.path)
 
     if (mediaInfo.type === 'image') {
       return (
@@ -413,7 +414,7 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
         <UniversalMediaModal
           open={isModalVisible}
           onClose={handleCloseModal}
-          mediaUrl={`/assets/${selectedImage.path}`}
+          mediaUrl={getAssetUrl(selectedImage.path)}
           mediaName={selectedImage.name}
           mediaPath={selectedImage.path}
           currentIndex={selectedImageIndex}

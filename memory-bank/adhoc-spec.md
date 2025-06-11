@@ -292,14 +292,43 @@ kenney-asset-viewer/
 ### Proposed Features
 
 #### High Priority Enhancements
-- [ ] **Node.js CLI Distribution**: NPM package for easy installation and use
-  - **CLI Tool**: Global NPM package that can process any Kenney asset folder
-  - **Asset Processing**: Generate JSON index files from any Kenney directory structure
-  - **Development Server**: Built-in server with hot reload for instant preview
-  - **Static Bundle**: Production build for deployment to any web server
-  - **Cross-Platform**: Works on Windows, macOS, and Linux with Node.js
-  - **Simple Installation**: Single `npm install -g` command to get started
-  
+- [ ] **Simple Release Bundle**: Self-contained HTML deployment with embedded asset data
+  - **Single HTML File**: Complete application bundled into one HTML file for easy distribution
+  - **Embedded Asset Data**: Generated JSON data inlined directly into the HTML document
+  - **Inline CSS/JS**: All stylesheets and JavaScript bundled inline (no external dependencies)
+  - **Asset Path Rewriting**: Update asset URLs to work with relative paths from HTML location
+  - **Deployment Strategy**: 
+    - **Version Alignment**: Release versions match Kenney all-in-1 bundle versions (currently 3.0.0)
+    - **Release Naming**: `kenney-asset-viewer-v3.0.0.html` (matches bundle version)
+    - **Bundle Structure**:
+      ```
+      kenney-assets-v3.0.0/
+      ├── kenney-asset-viewer-v3.0.0.html     # Self-contained viewer
+      └── Simple Release Bundle  # Original asset directory
+      ```
+    - **Distribution Package**: ZIP file containing both HTML viewer and asset directory
+    - **User Workflow**: 
+      1. Download `kenney-assets-v3.0.0.zip` 
+      2. Extract to desired location
+      3. Double-click `kenney-asset-viewer-v3.0.0.html` to launch
+    - **Version Updates**: New releases only when Kenney updates the all-in-1 bundle
+    - **GitHub Releases**: Tagged releases matching Kenney versions with pre-built bundles
+    - **No Web Server Required**: Complete offline functionality from file system
+  - **Technical Implementation**:
+    - **Build Process**: Custom Vite build target for inline bundling
+    - **Data Embedding**: JSON data injected as JavaScript variables in HTML head
+    - **Asset Serving**: Fallback to file:// protocol for local asset access
+    - **Size Optimization**: Minified CSS/JS with asset data compression
+  - **Use Cases**:
+    - **Offline Distribution**: Share asset collections without internet/server
+    - **Portfolio Presentation**: Send single file to clients for asset review
+    - **Archival**: Self-contained asset viewer for long-term storage
+    - **CD/USB Distribution**: Physical media distribution with embedded viewer
+  - **Limitations**:
+    - File size will be larger due to embedded data (~2-3MB for full dataset)
+    - Some browser security restrictions may apply to file:// protocol
+    - Audio/video playback may be limited in some browsers from file://
+    - No dynamic data updates (static snapshot of generated data)
 - [ ] **Enhanced Modal Navigation**: Improve preview modal context and navigation
   - **Collection Context Display**: Clear collection name display in modal headers
   - **"View Assets" Integration**: Direct navigation from preview modal to full collection viewer

@@ -7,22 +7,82 @@ import fs from 'fs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+const isReleaseBuild = process.env.BUILD_MODE === 'release'
+
+// Plugin to embed generated JSON data for release builds
+function embedDataPlugin() {
+  return {
+    name: 'embed-data',
+    writeBundle(options: any, bundle: any) {
+      if (!isReleaseBuild) return
+      
+      try {
+        const generatedDir = path.join(__dirname, 'generated')
+        if (!fs.existsSync(generatedDir)) {
+          throw new Error('Generated directory not found. Run npm run generate-assets first.')
+        }
+
+        const jsonFiles = fs.readdirSync(generatedDir).filter(f => f.endsWith('.json'))
+        const embeddedData: { [key: string]: any } = {}
+
+        for (const jsonFile of jsonFiles) {
+          const filePath = path.join(generatedDir, jsonFile)
+          const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+          embeddedData[jsonFile] = content
+        }
+
+        const outputDir = isReleaseBuild ? 'release' : 'dist'
+        const htmlPath = path.join(__dirname, outputDir, 'index.html')
+        
+        if (fs.existsSync(htmlPath)) {
+          let originalHtml = fs.readFileSync(htmlPath, 'utf-8')
+          const dataScript = `<script>window.__EMBEDDED_DATA__ = ${JSON.stringify(embeddedData)};</script>`
+          
+          // Inject data script into HTML head
+          if (originalHtml.includes('<head>')) {
+            originalHtml = originalHtml.replace('<head>', `<head>\n${dataScript}`)
+          }
+          else if (originalHtml.includes('<script')) {
+            originalHtml = originalHtml.replace('<script', `${dataScript}\n<script`)
+          }
+          else if (originalHtml.includes('</head>')) {
+            originalHtml = originalHtml.replace('</head>', `${dataScript}\n</head>`)
+          }
+          else if (originalHtml.includes('<html')) {
+            originalHtml = originalHtml.replace(/(<html[^>]*>)/i, `$1\n${dataScript}`)
+          }
+          else {
+            console.warn('[EMBED] ⚠️ Could not find suitable injection point, prepending to document')
+            originalHtml = dataScript + '\n' + originalHtml
+          }
+          
+          fs.writeFileSync(htmlPath, originalHtml, 'utf-8')
+          console.log(`[EMBED] ✅ Embedded ${jsonFiles.length} JSON files into HTML`)
+        } else {
+          console.error('[EMBED] ❌ HTML file not found at:', htmlPath)
+        }
+      } catch (error) {
+        console.error('[EMBED] ❌ Error embedding data:', error)
+        throw error
+      }
+    }
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
-    // Add single file plugin for production builds
-    process.env.NODE_ENV === 'production' &&
+    isReleaseBuild && embedDataPlugin(),
+    (process.env.NODE_ENV === 'production' || isReleaseBuild) &&
       viteSingleFile({
         removeViteModuleLoader: true,
-        inlinePattern: [], // Inline all assets
+        inlinePattern: [],
         deleteInlinedFiles: true,
       }),
-    // Custom plugin to serve generated files and assets
     {
       name: 'serve-assets',
       configureServer(server) {
-        // Serve generated directory at /generated
         server.middlewares.use('/generated', (req, res) => {
           const startTime = Date.now()
           const fileName = req.url?.replace(/^\//, '') || ''
@@ -50,10 +110,8 @@ export default defineConfig({
           }
         })
 
-        // Serve Kenney assets from the assets directory
         server.middlewares.use('/assets', (req, res) => {
           const startTime = Date.now()
-          // Decode URL to handle spaces in filenames
           const assetPath = decodeURIComponent(
             req.url?.replace(/^\//, '') || ''
           )
@@ -101,7 +159,7 @@ export default defineConfig({
         })
       },
     },
-  ].filter(Boolean), // Remove falsy plugins
+  ].filter(Boolean),
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -114,28 +172,29 @@ export default defineConfig({
     open: true,
   },
   build: {
-    // Copy generated files to dist during build
+    outDir: isReleaseBuild ? 'release' : 'dist',
     rollupOptions: {
       external: [],
-      plugins: [
-        {
-          name: 'copy-generated',
-          generateBundle() {
-            // This will copy generated files during build
-          },
-        },
-      ],
       output: {
-        // Configure output naming for single file
-        entryFileNames: 'assets/[name].js',
-        chunkFileNames: 'assets/[name].js',
-        assetFileNames: 'assets/[name].[ext]',
+        entryFileNames: isReleaseBuild ? 'kenney-asset-viewer-v3.0.0.js' : 'assets/[name].js',
+        chunkFileNames: isReleaseBuild ? 'kenney-asset-viewer-v3.0.0.js' : 'assets/[name].js',
+        assetFileNames: isReleaseBuild ? 'kenney-asset-viewer-v3.0.0.[ext]' : 'assets/[name].[ext]',
       },
+      plugins: [
+        isReleaseBuild && {
+          name: 'rename-html',
+          generateBundle(options: any, bundle: any) {
+            const htmlFile = Object.keys(bundle).find(f => f.endsWith('.html'))
+            if (htmlFile && htmlFile !== 'kenney-asset-viewer-v3.0.0.html') {
+              bundle['kenney-asset-viewer-v3.0.0.html'] = bundle[htmlFile]
+              delete bundle[htmlFile]
+            }
+          }
+        }
+      ].filter(Boolean),
     },
   },
-  // Configure static file serving
   publicDir: 'public',
-  // Add the generated directory as an additional static directory
   define: {
     __GENERATED_DIR__: JSON.stringify('/generated'),
   },
