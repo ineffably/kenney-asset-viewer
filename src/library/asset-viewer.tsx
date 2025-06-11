@@ -84,10 +84,12 @@ export const AssetViewer: React.FC<AssetViewerProps> = ({
       setError(null)
     } catch (err) {
       const loadTime = Date.now() - startTime
-      console.error(
-        `[VIEWER] ❌ Failed to load collection after ${loadTime}ms:`,
-        err
-      )
+      if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+        console.error(
+          `[VIEWER] ❌ Failed to load collection after ${loadTime}ms:`,
+          err
+        )
+      }
       setError(err instanceof Error ? err.message : 'Failed to load collection')
     } finally {
       setLoading(false)

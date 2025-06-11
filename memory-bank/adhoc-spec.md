@@ -143,6 +143,14 @@ kenney-asset-viewer/
 - Loading states and error handling
 - Shadow effects and environment lighting
 
+**Inline 3D Model Viewer** (Planned):
+- Embedded viewer within asset viewer for immediate 3D preview
+- Common 3D model format support (GLB, GLTF, OBJ, FBX, STL)
+- Model loader with fallback system for unsupported formats
+- Integrated into asset grid as preview thumbnails
+- Touch/mouse controls for rotation and zoom
+- Lightweight implementation optimized for inline viewing
+
 **Audio/Video Viewers**:
 - HTML5 controls for playback
 - Centered layout with file type indicators
@@ -292,6 +300,41 @@ kenney-asset-viewer/
 ### Proposed Features
 
 #### High Priority Enhancements
+- [ ] **Inline 3D Model Viewer**: Embedded model viewer for asset previews
+  - **Purpose**: Enable immediate preview of 3D models within asset grid without modal
+  - **Implementation**: Lightweight model viewer integrated into asset collection viewer
+  - **Supported Formats**: GLB, GLTF (priority), OBJ, FBX, STL (extended support)
+  - **Features**:
+    - **Inline Preview**: 3D models render directly in asset grid as interactive thumbnails
+    - **Model Loader**: Progressive loading system with format detection and fallbacks
+    - **Touch Controls**: Pan, rotate, zoom functionality for mobile and desktop
+    - **Performance Optimization**: Lazy loading, LOD (Level of Detail) for complex models
+    - **Error Handling**: Graceful fallbacks for unsupported or corrupted models
+    - **Integration**: Seamless integration with existing asset viewer architecture
+  - **Technical Requirements**:
+    - **Three.js Integration**: Core 3D rendering engine for comprehensive format support
+    - **Model Parsing**: Support for multiple 3D formats beyond web-native GLB/GLTF
+    - **Viewport Management**: Efficient rendering of multiple 3D previews simultaneously
+    - **Memory Management**: Smart cleanup and resource management for performance
+    - **Responsive Design**: Adaptive sizing based on grid layout and screen size
+  - **User Experience**:
+    - **Thumbnail Previews**: 3D models show interactive previews in asset grid
+    - **Click to Expand**: Full modal view for detailed model examination
+    - **Loading States**: Progressive loading indicators and skeleton screens
+    - **Format Indicators**: Visual badges showing supported vs recognized formats
+    - **Fallback Display**: Static preview images or wireframes for unsupported formats
+  - **3D Asset Filtering System**:
+    - **Priority-Based Display**: Filter collections to show only 3D models in order of compatibility
+    - **Format Priority Order**: GLB/GLTF (highest) → OBJ → FBX → STL → other 3D formats
+    - **Collection Context**: When viewing 3D asset collections, hide non-3D files from grid
+    - **Mixed Collection Handling**: In collections with both 3D and other assets, provide 3D-only filter toggle
+    - **Fallback Logic**: If no GLB/GLTF available, progressively show next best format
+    - **User Control**: Allow users to override filtering to show all files if needed
+  - **Implementation Strategy**:
+    - **Phase 1**: Basic GLB/GLTF support with Three.js integration and priority filtering
+    - **Phase 2**: Extended format support (OBJ, FBX, STL) with progressive fallbacks
+    - **Phase 3**: Performance optimization and advanced filtering controls
+    - **Phase 4**: Mobile optimization and touch gesture enhancements
 - [ ] **Simple Release Bundle**: Self-contained HTML deployment with embedded asset data
   - **Single HTML File**: Complete application bundled into one HTML file for easy distribution
   - **Embedded Asset Data**: Generated JSON data inlined directly into the HTML document

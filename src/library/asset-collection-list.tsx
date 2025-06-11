@@ -62,7 +62,9 @@ export const AssetCollectionList: React.FC<AssetCollectionListProps> = ({
       setFilteredCollections(index.folders)
       setError(null)
     } catch (err) {
-      console.error('[COLLECTION-LIST] ❌ Failed to load index:', err)
+      if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+        console.error('[COLLECTION-LIST] ❌ Failed to load index:', err)
+      }
       setError(err instanceof Error ? err.message : 'Failed to load assets')
     } finally {
       setLoading(false)

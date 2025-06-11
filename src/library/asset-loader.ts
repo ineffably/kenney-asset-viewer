@@ -52,14 +52,17 @@ export class AssetLoader {
     
     this.isEmbeddedMode = hasEmbeddedData || isFileProtocol
     
-    if (this.isEmbeddedMode) {
-      if (hasEmbeddedData) {
-        console.log('[LOADER] Running in embedded mode (release bundle)')
+    // Only log in non-test environments
+    if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+      if (this.isEmbeddedMode) {
+        if (hasEmbeddedData) {
+          console.log('[LOADER] Running in embedded mode (release bundle)')
+        } else {
+          console.log('[LOADER] Running in embedded mode (file:// protocol)')
+        }
       } else {
-        console.log('[LOADER] Running in embedded mode (file:// protocol)')
+        console.log('[LOADER] Running in development mode')
       }
-    } else {
-      console.log('[LOADER] Running in development mode')
     }
   }
 
@@ -80,7 +83,9 @@ export class AssetLoader {
             throw new Error('simple-index.json not found in embedded data')
           }
           this.assetIndex = embeddedData
-          console.log('[LOADER] Loaded asset index from embedded data')
+          if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+            console.log('[LOADER] Loaded asset index from embedded data')
+          }
         } else {
           throw new Error('Running in embedded mode (file:// protocol) but no embedded data found. This HTML file may not be a proper release bundle.')
         }
@@ -100,7 +105,9 @@ export class AssetLoader {
 
       return this.assetIndex
     } catch (error) {
-      console.error('[LOADER] ❌ Error loading asset index:', error)
+      if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+        console.error('[LOADER] ❌ Error loading asset index:', error)
+      }
       throw error
     }
   }
@@ -124,7 +131,9 @@ export class AssetLoader {
             throw new Error(`${jsonFile} not found in embedded data`)
           }
           collection = embeddedCollection
-          console.log(`[LOADER] Loaded collection ${jsonFile} from embedded data`)
+          if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+            console.log(`[LOADER] Loaded collection ${jsonFile} from embedded data`)
+          }
         } else {
           throw new Error(`Running in embedded mode (file:// protocol) but no embedded data found. Cannot load collection ${jsonFile}.`)
         }
@@ -143,7 +152,9 @@ export class AssetLoader {
       this.loadedCollections.set(jsonFile, collection)
       return collection
     } catch (error) {
-      console.error(`[LOADER] ❌ Error loading collection ${jsonFile}:`, error)
+      if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+        console.error(`[LOADER] ❌ Error loading collection ${jsonFile}:`, error)
+      }
       throw error
     }
   }

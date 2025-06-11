@@ -10,6 +10,7 @@ interface AnimatedImageProps {
   onLoad?: () => void
   onError?: () => void
   lazy?: boolean
+  testId?: string
 }
 
 // Random easing functions for variety
@@ -36,6 +37,7 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
   onLoad,
   onError,
   lazy = false,
+  testId = "animated-image",
 }) => {
   const [isLoaded, setIsLoaded] = useState(false)
   const [isInView, setIsInView] = useState(!lazy)
@@ -118,6 +120,7 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
           ref={imgRef}
           src={src}
           alt={alt}
+          data-testid={testId}
           style={{
             ...style,
             opacity: 0,
