@@ -123,8 +123,45 @@ export default defineConfig({
 
           console.log(`[ASSETS] Requesting: ${assetPath}`)
 
-          if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-            const ext = path.extname(fullPath).toLowerCase()
+          // Helper function to try finding texture files in common locations
+          const findTextureFile = (originalPath: string): string | null => {
+            // First try the original path
+            if (fs.existsSync(originalPath) && fs.statSync(originalPath).isFile()) {
+              return originalPath
+            }
+
+            // If it's a texture file (common extensions), try common texture subdirectories
+            const fileName = path.basename(originalPath)
+            const isTextureFile = /\.(png|jpg|jpeg|gif|bmp|tga|tiff|webp)$/i.test(fileName)
+            
+            if (isTextureFile) {
+              const dirPath = path.dirname(originalPath)
+              const possibleTexturePaths = [
+                path.join(dirPath, 'Textures', fileName),
+                path.join(dirPath, 'textures', fileName),
+                path.join(dirPath, 'Materials', fileName),
+                path.join(dirPath, 'materials', fileName),
+                path.join(dirPath, 'Images', fileName),
+                path.join(dirPath, 'images', fileName),
+                path.join(path.dirname(dirPath), 'Textures', fileName),
+                path.join(path.dirname(dirPath), 'textures', fileName),
+              ]
+
+              for (const texturePath of possibleTexturePaths) {
+                if (fs.existsSync(texturePath) && fs.statSync(texturePath).isFile()) {
+                  console.log(`[ASSETS] 🔍 Found texture at alternative path: ${path.relative(__dirname, texturePath)}`)
+                  return texturePath
+                }
+              }
+            }
+
+            return null
+          }
+
+          const resolvedPath = findTextureFile(fullPath)
+
+          if (resolvedPath) {
+            const ext = path.extname(resolvedPath).toLowerCase()
             const contentTypes: { [key: string]: string } = {
               '.png': 'image/png',
               '.jpg': 'image/jpeg',
@@ -132,17 +169,38 @@ export default defineConfig({
               '.gif': 'image/gif',
               '.svg': 'image/svg+xml',
               '.webp': 'image/webp',
+              '.bmp': 'image/bmp',
+              '.tiff': 'image/tiff',
               '.mp3': 'audio/mpeg',
               '.wav': 'audio/wav',
               '.ogg': 'audio/ogg',
+              '.flac': 'audio/flac',
+              '.aac': 'audio/aac',
+              '.m4a': 'audio/mp4',
+              '.mp4': 'video/mp4',
+              '.webm': 'video/webm',
+              '.avi': 'video/x-msvideo',
+              '.mov': 'video/quicktime',
+              '.mkv': 'video/x-matroska',
+              // 3D model formats
+              '.glb': 'model/gltf-binary',
+              '.gltf': 'model/gltf+json',
+              '.obj': 'text/plain',
+              '.fbx': 'application/octet-stream',
+              '.dae': 'model/vnd.collada+xml',
+              '.stl': 'application/sla',
+              '.3ds': 'application/x-3ds',
             }
 
             const contentType = contentTypes[ext] || 'application/octet-stream'
-            const content = fs.readFileSync(fullPath)
+            const content = fs.readFileSync(resolvedPath)
             const duration = Date.now() - startTime
 
+            const displayPath = resolvedPath === fullPath ? assetPath : 
+              `${assetPath} → ${path.relative(path.join(__dirname, 'kenney-game-assets-all-in-1-3.0.0'), resolvedPath)}`
+
             console.log(
-              `[ASSETS] ✅ Served ${assetPath} (${content.length} bytes, ${contentType}) in ${duration}ms`
+              `[ASSETS] ✅ Served ${displayPath} (${content.length} bytes, ${contentType}) in ${duration}ms`
             )
 
             res.setHeader('Content-Type', contentType)

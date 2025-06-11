@@ -92,6 +92,8 @@ function App() {
     const loadCategories = async () => {
       try {
         const assetLoader = AssetLoader.getInstance()
+        // First load the asset index to populate categories
+        await assetLoader.loadAssetIndex()
         const cats = assetLoader.getCategories()
         setCategories(cats)
       } catch (error) {
@@ -176,7 +178,7 @@ function App() {
             style={{ textAlign: 'center', width: '100%' }}
           >
             <Text type="secondary">
-              Kenney Asset Viewer © 2025 • Browse thousands of free game assets
+              Fan-made Asset Viewer © 2025 • Browse thousands of free game assets • Not affiliated with Kenney
             </Text>
             <Text type="secondary">
               All assets provided by{' '}

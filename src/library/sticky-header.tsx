@@ -20,10 +20,10 @@ const Option = Select?.Option || Select
 
 interface StickyHeaderProps {
   searchQuery: string
-  selectedCategory: string
+  selectedCategory: string[]
   categories: string[]
   onSearch: (value: string) => void
-  onCategoryChange: (value: string) => void
+  onCategoryChange: (value: string[]) => void
   showSearchFilter?: boolean
 }
 
@@ -99,11 +99,12 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({
             </Col>
             <Col xs={24} sm={12}>
               <Select
+                mode="multiple"
                 placeholder="Filter by category"
                 size="large"
                 style={{ width: '100%' }}
                 allowClear
-                value={selectedCategory || undefined}
+                value={selectedCategory.length > 0 ? selectedCategory : undefined}
                 onChange={onCategoryChange}
               >
                 {categories.map((category) => (

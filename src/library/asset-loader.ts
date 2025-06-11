@@ -28,6 +28,8 @@ declare global {
   }
 }
 
+import { environmentContext } from './environment-context'
+
 export class AssetLoader {
   private static instance: AssetLoader
   private assetIndex: AssetIndex | null = null
@@ -46,23 +48,16 @@ export class AssetLoader {
   }
 
   private checkEmbeddedMode(): void {
-    const hasWindow = typeof window !== 'undefined'
-    const hasEmbeddedData = hasWindow && !!window.__EMBEDDED_DATA__
-    const isFileProtocol = hasWindow && window.location.protocol === 'file:'
-    
-    this.isEmbeddedMode = hasEmbeddedData || isFileProtocol
+    // Use the new environment context system
+    this.isEmbeddedMode = environmentContext.mode === 'file-embedded'
     
     // Only log in non-test environments
     if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
-      if (this.isEmbeddedMode) {
-        if (hasEmbeddedData) {
-          console.log('[LOADER] Running in embedded mode (release bundle)')
-        } else {
-          console.log('[LOADER] Running in embedded mode (file:// protocol)')
-        }
-      } else {
-        console.log('[LOADER] Running in development mode')
-      }
+      console.log(`[LOADER] Environment: ${environmentContext.mode}`, {
+        protocol: environmentContext.protocol,
+        canOpenFiles: environmentContext.canOpenFiles,
+        hasEmbeddedData: environmentContext.hasEmbeddedData
+      })
     }
   }
 

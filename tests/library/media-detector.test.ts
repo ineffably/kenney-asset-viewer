@@ -49,21 +49,56 @@ describe('media-detector', () => {
     })
 
     describe('3D model formats', () => {
-      it('should detect web-compatible 3D formats as previewable', () => {
-        const webFormats = ['glb', 'gltf']
+      it('should detect GLB/GLTF formats with priority 1', () => {
+        const glbGltfFormats = ['glb', 'gltf']
 
-        webFormats.forEach((format) => {
+        glbGltfFormats.forEach((format) => {
           const result = getMediaInfo(`model.${format}`)
           expect(result).toEqual({
             type: '3d',
             extension: format,
             canPreview: true,
+            canInlinePreview: true,
+            formatPriority: 1,
           })
         })
       })
 
-      it('should detect other 3D formats as non-previewable', () => {
-        const otherFormats = ['obj', 'fbx', 'dae', 'stl', '3ds']
+      it('should detect OBJ format with priority 2', () => {
+        const result = getMediaInfo('model.obj')
+        expect(result).toEqual({
+          type: '3d',
+          extension: 'obj',
+          canPreview: true,
+          canInlinePreview: true,
+          formatPriority: 2,
+        })
+      })
+
+      it('should detect FBX format with priority 3', () => {
+        const result = getMediaInfo('model.fbx')
+        expect(result).toEqual({
+          type: '3d',
+          extension: 'fbx',
+          canPreview: true,
+          canInlinePreview: true,
+          formatPriority: 3,
+        })
+      })
+
+      it('should detect STL format with priority 4', () => {
+        const result = getMediaInfo('model.stl')
+        expect(result).toEqual({
+          type: '3d',
+          extension: 'stl',
+          canPreview: true,
+          canInlinePreview: true,
+          formatPriority: 4,
+        })
+      })
+
+      it('should detect other 3D formats as non-inline previewable', () => {
+        const otherFormats = ['dae', '3ds']
 
         otherFormats.forEach((format) => {
           const result = getMediaInfo(`model.${format}`)
@@ -71,6 +106,8 @@ describe('media-detector', () => {
             type: '3d',
             extension: format,
             canPreview: false,
+            canInlinePreview: false,
+            formatPriority: format === 'dae' ? 5 : 6,
           })
         })
       })
@@ -81,6 +118,8 @@ describe('media-detector', () => {
           type: '3d',
           extension: 'glb',
           canPreview: true,
+          canInlinePreview: true,
+          formatPriority: 1,
         })
       })
     })
@@ -218,6 +257,10 @@ describe('media-detector', () => {
       const previewableFiles = [
         'image.png',
         'model.glb',
+        'model.gltf',
+        'model.obj',
+        'model.fbx',
+        'model.stl',
         'audio.mp3',
         'video.mp4',
       ]
@@ -230,8 +273,8 @@ describe('media-detector', () => {
 
     it('should return false for non-previewable formats', () => {
       const nonPreviewableFiles = [
-        'model.obj',
-        'model.fbx',
+        'model.dae',
+        'model.3ds',
         'document.txt',
         'archive.zip',
         'README',

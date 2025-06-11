@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Modal } from 'antd'
+import { Modal, notification } from 'antd'
 import '@google/model-viewer'
 import { getMediaInfo, MediaInfo } from './media-detector'
 import { getThemeColors } from './theme-utils'
@@ -150,7 +150,7 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
       style={{
         width: '100%',
         height: '70vh',
-        backgroundColor: themeColors.neutralBackground,
+        background: 'linear-gradient(135deg, #6c757d 0%, #495057 50%, #343a40 100%)',
         borderRadius: '8px',
         overflow: 'hidden',
         position: 'relative',
@@ -195,21 +195,30 @@ const ModelViewer: React.FC<{ src: string }> = ({ src }) => {
         src,
         'camera-controls': true,
         'auto-rotate': true,
+        'auto-rotate-delay': '3000', // 3 seconds delay after user interaction before auto-rotate resumes
+        'rotation-per-second': '30deg', // Half speed of thumbnails (60deg / 2)
         loading: 'eager',
-        'shadow-intensity': '1',
-        'environment-image': 'neutral',
+        'shadow-intensity': '0.3', // Reduced shadow intensity
+        'exposure': '1', // Normal exposure
+        'tone-mapping': 'neutral', // Better tone mapping
+        // Removed environment-image to reduce over-saturation
         style: {
           width: '100%',
           height: '100%',
         },
-        onLoad: () => {
-          console.log('[3D VIEWER] Model loaded successfully:', src)
-          setIsLoading(false)
-        },
-        onError: (e: Event) => {
-          console.error('[3D VIEWER] Model failed to load:', src, e)
-          setIsLoading(false)
-          setHasError(true)
+        // Use addEventListener approach for more reliable events
+        ref: (el: any) => {
+          if (el) {
+            el.addEventListener('load', () => {
+              console.log('[3D VIEWER] Model loaded via addEventListener:', src)
+              setIsLoading(false)
+            })
+            el.addEventListener('error', (e: Event) => {
+              console.error('[3D VIEWER] Model error via addEventListener:', src, e)
+              setIsLoading(false)
+              setHasError(true)
+            })
+          }
         },
       })}
     </div>
@@ -308,6 +317,9 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
 }) => {
   const mediaInfo: MediaInfo = getMediaInfo(mediaName)
   const themeColors = getThemeColors()
+  
+  // Initialize notification API
+  const [api, contextHolder] = notification.useNotification()
 
   // Keyboard navigation
   useEffect(() => {
@@ -367,7 +379,9 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
   }
 
   return (
-    <Modal
+    <>
+      {contextHolder}
+      <Modal
       open={open}
       onCancel={onClose}
       footer={null}
@@ -391,7 +405,11 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               {mediaName}
             </div>
             <div style={{ fontSize: '14px', color: themeColors.textSecondary }}>
-              {getMediaTypeLabel()} • {mediaPath}
+              {mediaInfo.type === '3d' ? (
+                getMediaTypeLabel()
+              ) : (
+                `${getMediaTypeLabel()} • ${mediaPath}`
+              )}
             </div>
             {collectionName && (
               <div
@@ -411,17 +429,53 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
                 onClick={onViewAssets}
                 style={{
                   padding: '8px 16px',
-                  border: '1px solid #64748b',
+                  border: '1px solid #228B22',
                   borderRadius: '6px',
-                  backgroundColor: '#64748b',
+                  backgroundColor: '#228B22',
                   cursor: 'pointer',
-                  color: themeColors.bgPrimary,
+                  color: 'white',
                   fontSize: '14px',
                 }}
               >
                 View Assets for {collectionName}
               </button>
             )}
+            <button
+              onClick={() => {
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(mediaPath).then(() => {
+                    console.log(`[MODAL COPY] Copied to clipboard: ${mediaPath}`)
+                    // Show notification
+                    api.success({
+                      message: 'File path copied!',
+                      description: `${mediaPath}`,
+                      placement: 'bottomRight',
+                      duration: 3,
+                    })
+                  }).catch(() => {
+                    console.warn(`[MODAL COPY] Failed to copy: ${mediaPath}`)
+                    api.error({
+                      message: 'Copy failed!',
+                      description: 'Could not copy file path to clipboard',
+                      placement: 'bottomRight',
+                      duration: 3,
+                    })
+                  })
+                }
+              }}
+              style={{
+                padding: '8px 16px',
+                border: '1px solid #cc6600',
+                borderRadius: '6px',
+                backgroundColor: '#cc6600',
+                cursor: 'pointer',
+                color: 'white',
+                fontSize: '14px',
+              }}
+              title="Copy file path to clipboard"
+            >
+              Copy Path
+            </button>
             <button
               onClick={onPrevious}
               disabled={currentIndex === 0}
@@ -480,5 +534,6 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
         </div>
       </div>
     </Modal>
+    </>
   )
 }
