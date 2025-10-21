@@ -1,10 +1,56 @@
 # Progress Updates for Kenney Asset Viewer
 
-## Latest Update: 2025-06-10 12:00
+## Latest Update: 2025-10-20 21:30
 
-### Current Status: CI/CD PIPELINE IMPLEMENTED + RELEASE BUNDLE COMPLETED ✅
+### Current Status: v3.1.0 DUAL-BUILD SYSTEM COMPLETED ✅
 
-**LATEST STATUS: Complete CI/CD pipeline with GitHub Actions and single-file release bundle system implemented. Test cleanup and Jest configuration optimization completed.**
+**LATEST STATUS: Upgraded to Kenney Assets v3.1.0 with dual-build architecture supporting both GitHub Pages deployment and offline standalone viewer.**
+
+**v3.1.0 Migration + Dual-Build System:**
+- ✅ **Asset Bundle Upgrade**: Migrated from v3.0.0 → v3.1.0 (249 collections, 80,733 files)
+- ✅ **Dual-Build Architecture**: Separate builds for GitHub Pages (online) and Local Viewer (offline)
+- ✅ **GitHub Pages Build**: Clean 1.9MB HTML + 11MB JSON (fetched at runtime)
+- ✅ **Local Viewer Build**: Self-contained 9.6MB HTML with embedded data (100% offline)
+- ✅ **Data Consolidation**: Single `kenney-assets-3.1.0.json` file (248 collections consolidated)
+- ✅ **Build Separation**: `dev.html` (dev template), `index.html` (GH Pages), `local/local-3.1.0.html` (standalone)
+
+**Technical Achievements:**
+- **Dual-Mode Detection**: Runtime environment detection (file:// vs http://) for seamless switching
+- **Consolidated Data**: 249 individual JSON files → single 11MB consolidated file in `public/`
+- **GitHub Pages Ready**: Proper base path configuration (`/kenney-asset-viewer/`)
+- **Clean Git Strategy**: Only commit essential files (index.html, public/, scripts), ignore intermediate builds
+- **Vite Configuration**: Conditional embedding plugin (only for local-viewer builds)
+- **Build Automation**: `npm run build:gh-pages` and `npm run build:local-viewer` scripts
+
+**File Structure Evolution:**
+- `dev.html` - Vite development entry point (points to /src/main.tsx)
+- `index.html` - GitHub Pages production build (1.9MB, no embedded data)
+- `local/local-3.1.0.html` - Offline viewer (9.6MB with embedded data)
+- `public/kenney-assets-3.1.0.json` - Consolidated data file (committed)
+- `data/3.1.0/*.json` - Intermediate files (gitignored, utility only)
+
+**Build Workflow:**
+1. Generate consolidated data: `npm run generate-consolidated-data`
+2. GitHub Pages build: Vite → dist/index.html (copies to root)
+3. Local viewer build: Vite → local/local-3.1.0.html (with data injection)
+4. Both use same source code, different data loading strategies
+
+**Environment Detection System:**
+```typescript
+const protocol = window.location.protocol
+const hasEmbeddedData = !!window.__EMBEDDED_DATA__
+mode = (protocol === 'file:' || hasEmbeddedData) ? 'file-embedded' : 'http-server'
+```
+
+**Known Issues:**
+- `simple-index.json` has invalid structure (no files array) - skipped during consolidation
+- Non-critical warning during build (248/249 collections processed successfully)
+
+## Previous Update: 2025-06-10 12:00
+
+### Previous Status: CI/CD PIPELINE IMPLEMENTED + RELEASE BUNDLE COMPLETED ✅
+
+**PREVIOUS STATUS: Complete CI/CD pipeline with GitHub Actions and single-file release bundle system implemented. Test cleanup and Jest configuration optimization completed.**
 
 **Phase 4 Implementation Completed - CI/CD Pipeline & Release Bundle System:**
 - ✅ **GitHub Actions CI/CD**: Complete CI pipeline with build, test, lint, and type-check automation

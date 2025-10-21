@@ -3,8 +3,20 @@ kenney-game-assets-all-in-1-3.0.0/
 
 generated
 
+# Intermediate data files (we only commit the consolidated file in public/)
+data/
+
 node_modules
 
 coverage
+
+dist
+release
+
+# Local viewer builds
+local/
+
+# Keep dev.html (dev entry point) but ignore root index.html from old builds
+# Note: index.html will be the GH Pages build and should be committed
 
 .specstory/**/*

@@ -8,31 +8,44 @@ import fs from 'fs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const isReleaseBuild = process.env.BUILD_MODE === 'release'
+const isLocalViewer = process.env.BUILD_MODE === 'local-viewer'
+const shouldEmbedData = isLocalViewer // Only embed for local viewer builds
 
-// Plugin to embed generated JSON data for release builds
+// Plugin to embed generated JSON data for local viewer builds only
 function embedDataPlugin() {
   return {
     name: 'embed-data',
-    writeBundle(options: any, bundle: any) {
-      if (!isReleaseBuild) return
-      
+    closeBundle() {
+      // Check BUILD_MODE at execution time, not module load time
+      const isLocalViewerBuild = process.env.BUILD_MODE === 'local-viewer'
+      if (!isLocalViewerBuild) {
+        console.log('[EMBED] Skipping data embedding (not a local-viewer build)')
+        return
+      }
+
       try {
-        const generatedDir = path.join(__dirname, 'generated')
-        if (!fs.existsSync(generatedDir)) {
-          throw new Error('Generated directory not found. Run npm run generate-assets first.')
+        // First, rename dev.html to local-3.1.0.html
+        const devHtmlPath = path.join(__dirname, 'local', 'dev.html')
+        const localHtmlPath = path.join(__dirname, 'local', 'local-3.1.0.html')
+
+        if (fs.existsSync(devHtmlPath)) {
+          fs.renameSync(devHtmlPath, localHtmlPath)
+          console.log('[EMBED] Renamed local/dev.html -> local/local-3.1.0.html')
         }
 
-        const jsonFiles = fs.readdirSync(generatedDir).filter(f => f.endsWith('.json'))
-        const embeddedData: { [key: string]: any } = {}
-
-        for (const jsonFile of jsonFiles) {
-          const filePath = path.join(generatedDir, jsonFile)
-          const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
-          embeddedData[jsonFile] = content
+        // Use the consolidated data file from public folder
+        const consolidatedDataPath = path.join(__dirname, 'public', 'kenney-assets-3.1.0.json')
+        if (!fs.existsSync(consolidatedDataPath)) {
+          throw new Error('Consolidated data file not found. Run: npm run generate-consolidated-data')
         }
 
-        const outputDir = isReleaseBuild ? 'release' : 'dist'
-        const htmlPath = path.join(__dirname, outputDir, 'index.html')
+        // Read the consolidated data
+        const consolidatedContent = JSON.parse(fs.readFileSync(consolidatedDataPath, 'utf-8'))
+
+        // Convert to the format expected by the app (collections object)
+        const embeddedData = consolidatedContent.collections
+
+        const htmlPath = localHtmlPath
         
         if (fs.existsSync(htmlPath)) {
           let originalHtml = fs.readFileSync(htmlPath, 'utf-8')
@@ -57,7 +70,8 @@ function embedDataPlugin() {
           }
           
           fs.writeFileSync(htmlPath, originalHtml, 'utf-8')
-          console.log(`[EMBED] ✅ Embedded ${jsonFiles.length} JSON files into HTML`)
+          const collectionCount = Object.keys(embeddedData).length
+          console.log(`[EMBED] ✅ Embedded ${collectionCount} collections from consolidated data file`)
         } else {
           console.error('[EMBED] ❌ HTML file not found at:', htmlPath)
         }
@@ -71,10 +85,14 @@ function embedDataPlugin() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Set base path for GitHub Pages
+  // Use '/' for local dev and root domain, '/kenney-asset-viewer/' for GitHub Pages
+  base: process.env.GITHUB_PAGES === 'true' ? '/kenney-asset-viewer/' : '/',
+
   plugins: [
     react(),
-    isReleaseBuild && embedDataPlugin(),
-    (process.env.NODE_ENV === 'production' || isReleaseBuild) &&
+    isLocalViewer && embedDataPlugin(),  // Only add plugin for local viewer builds
+    (process.env.NODE_ENV === 'production' || isReleaseBuild || isLocalViewer) &&
       viteSingleFile({
         removeViteModuleLoader: true,
         inlinePattern: [],
@@ -86,7 +104,7 @@ export default defineConfig({
         server.middlewares.use('/generated', (req, res) => {
           const startTime = Date.now()
           const fileName = req.url?.replace(/^\//, '') || ''
-          const filePath = path.join(__dirname, 'generated', fileName)
+          const filePath = path.join(__dirname, 'data', '3.1.0', fileName)
 
           console.log(`[GENERATED] Requesting: ${fileName}`)
 
@@ -117,7 +135,7 @@ export default defineConfig({
           )
           const fullPath = path.join(
             __dirname,
-            'kenney-game-assets-all-in-1-3.0.0',
+            '../_assets/itch.io/Kenney Game Assets All-in-1 3.1.0',
             assetPath
           )
 
@@ -196,8 +214,8 @@ export default defineConfig({
             const content = fs.readFileSync(resolvedPath)
             const duration = Date.now() - startTime
 
-            const displayPath = resolvedPath === fullPath ? assetPath : 
-              `${assetPath} → ${path.relative(path.join(__dirname, 'kenney-game-assets-all-in-1-3.0.0'), resolvedPath)}`
+            const displayPath = resolvedPath === fullPath ? assetPath :
+              `${assetPath} → ${path.relative(path.join(__dirname, '../_assets/itch.io/Kenney Game Assets All-in-1 3.1.0'), resolvedPath)}`
 
             console.log(
               `[ASSETS] ✅ Served ${displayPath} (${content.length} bytes, ${contentType}) in ${duration}ms`
@@ -227,25 +245,30 @@ export default defineConfig({
   },
   server: {
     port: 3001,
-    open: true,
+    open: '/dev.html',
   },
   build: {
-    outDir: isReleaseBuild ? 'release' : 'dist',
+    outDir: isLocalViewer ? 'local' : 'dist',  // Local viewer to local/, GH Pages to dist/
+    emptyOutDir: true,
     rollupOptions: {
+      input: '/dev.html',  // Use dev.html as build entry point
       external: [],
       output: {
-        entryFileNames: isReleaseBuild ? 'kenney-asset-viewer-v3.0.0.js' : 'assets/[name].js',
-        chunkFileNames: isReleaseBuild ? 'kenney-asset-viewer-v3.0.0.js' : 'assets/[name].js',
-        assetFileNames: isReleaseBuild ? 'kenney-asset-viewer-v3.0.0.[ext]' : 'assets/[name].[ext]',
+        entryFileNames: (isReleaseBuild || isLocalViewer) ? 'kenney-asset-viewer-v3.1.0.js' : 'assets/[name].js',
+        chunkFileNames: (isReleaseBuild || isLocalViewer) ? 'kenney-asset-viewer-v3.1.0.js' : 'assets/[name].js',
+        assetFileNames: (isReleaseBuild || isLocalViewer) ? 'kenney-asset-viewer-v3.1.0.[ext]' : 'assets/[name].[ext]',
       },
       plugins: [
-        isReleaseBuild && {
-          name: 'rename-html',
-          generateBundle(options: any, bundle: any) {
-            const htmlFile = Object.keys(bundle).find(f => f.endsWith('.html'))
-            if (htmlFile && htmlFile !== 'kenney-asset-viewer-v3.0.0.html') {
-              bundle['kenney-asset-viewer-v3.0.0.html'] = bundle[htmlFile]
-              delete bundle[htmlFile]
+        // Renaming is now handled in embedDataPlugin closeBundle hook
+        isReleaseBuild && !isLocalViewer && {
+          name: 'rename-html-gh-pages',
+          closeBundle() {
+            // Rename after all other plugins are done
+            const devHtmlPath = path.join(__dirname, 'dist', 'dev.html')
+            const indexHtmlPath = path.join(__dirname, 'dist', 'index.html')
+            if (fs.existsSync(devHtmlPath)) {
+              fs.renameSync(devHtmlPath, indexHtmlPath)
+              console.log('[rename-html-gh-pages] Renamed dist/dev.html -> dist/index.html')
             }
           }
         }
