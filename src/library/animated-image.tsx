@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useLocalAssets } from './local-assets-context'
 import '../styles/components/animated-image.css'
 
 interface AnimatedImageProps {
@@ -43,8 +44,42 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
   const [isInView, setIsInView] = useState(!lazy)
   const [hasError, setHasError] = useState(false)
   const [animationStyle, setAnimationStyle] = useState<React.CSSProperties>({})
+  const [actualSrc, setActualSrc] = useState(src)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const { loadFile, isConnected } = useLocalAssets()
+
+  // Load from local assets when connected
+  useEffect(() => {
+    if (!isConnected || !src) {
+      setActualSrc(src)
+      return
+    }
+
+    // Only attempt local loading when the image is in view
+    if (!isInView) {
+      return
+    }
+
+    let cancelled = false
+
+    loadFile(src)
+      .then((localSrc) => {
+        if (!cancelled) {
+          setActualSrc(localSrc)
+        }
+      })
+      .catch(() => {
+        // Fallback to remote on error
+        if (!cancelled) {
+          setActualSrc(src)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [src, isConnected, loadFile, isInView])
 
   // Intersection observer for lazy loading
   useEffect(() => {
@@ -118,7 +153,7 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
       {isInView && (
         <img
           ref={imgRef}
-          src={src}
+          src={actualSrc}
           alt={alt}
           data-testid={testId}
           style={{

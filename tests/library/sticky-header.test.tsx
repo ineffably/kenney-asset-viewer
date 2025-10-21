@@ -8,6 +8,11 @@ jest.mock('../../src/library/theme-toggle', () => ({
   ThemeToggle: () => <div data-testid="theme-toggle">Theme Toggle</div>
 }))
 
+// Mock local assets button
+jest.mock('../../src/components/LocalAssetsButton', () => ({
+  LocalAssetsButton: () => <div data-testid="local-assets-button">Local Assets</div>
+}))
+
 describe('StickyHeader', () => {
   const defaultProps = {
     searchQuery: '',

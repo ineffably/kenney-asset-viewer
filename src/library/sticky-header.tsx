@@ -11,6 +11,7 @@ import {
 } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { ThemeToggle } from './theme-toggle'
+import { LocalAssetsButton } from '../components/LocalAssetsButton'
 import '../styles/components/sticky-header.css'
 
 const { Header } = Layout
@@ -68,6 +69,7 @@ export const StickyHeader: React.FC<StickyHeaderProps> = ({
             </Title>
           </Space>
           <Space align="center" size="middle">
+            <LocalAssetsButton />
             <Button
               type="primary"
               href="https://kenney.nl"

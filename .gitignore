@@ -19,4 +19,10 @@ local/
 # Keep dev.html (dev entry point) but ignore root index.html from old builds
 # Note: index.html will be the GH Pages build and should be committed
 
+# Playwright
+test-results/
+playwright-report/
+e2e-screenshots/
+playwright/.cache/
+
 .specstory/**/*

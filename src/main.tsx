@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import { ConfigProvider, theme } from 'antd'
 import App from './App.tsx'
 import { ThemeProvider, useTheme } from './library/theme-context'
+import { LocalAssetsProvider } from './library/local-assets-context'
+import * as serviceWorkerRegistration from './services/serviceWorkerRegistration'
 import './index.css'
 
 function AppWithTheme() {
@@ -17,7 +19,9 @@ function AppWithTheme() {
             : theme.defaultAlgorithm,
       }}
     >
-      <App />
+      <LocalAssetsProvider>
+        <App />
+      </LocalAssetsProvider>
     </ConfigProvider>
   )
 }
@@ -29,3 +33,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </React.StrictMode>
 )
+
+// Register service worker for PWA offline support
+serviceWorkerRegistration.register({
+  onSuccess: () => console.log('[PWA] Content is cached for offline use.'),
+  onUpdate: () => console.log('[PWA] New content available; please refresh.'),
+})

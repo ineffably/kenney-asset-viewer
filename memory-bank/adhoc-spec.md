@@ -246,6 +246,12 @@ kenney-asset-viewer/
 6. **Modal Navigation Context**: Preview modals show collection context but could be enhanced
 7. **Asset Loading Performance**: Assets load on-demand but could be further optimized for very large collections
 
+## Backlog: Feature Titles in Queue
+
+> If there are feature titles here, they should be expanded on and created into stories; the memory bank should be updated;
+
+- add a lighting slider to each 3D viewer that is only interactable when that 3D canvas or element is in focus or hover
+
 ## Testing Status ✅
 
 **Status**: 🟢 **Jest Testing Framework Fully Operational**
